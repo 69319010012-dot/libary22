@@ -1,0 +1,420 @@
+<%- include('../../partials/admin-header') %>
+
+<%- include('../../partials/flash') %>
+
+<div class="page-hero">
+  <div class="page-hero-main">
+    <div class="page-hero-icon"><i class="bi bi-bar-chart-line"></i></div>
+    <div>
+      <div class="page-hero-eyebrow">รายงานและสถิติ</div>
+      <h2 class="page-hero-title">รายงานสรุปห้องสมุด</h2>
+      <p class="page-hero-sub">สรุปการยืม-คืน หนังสือยอดนิยม สมาชิก และค่าปรับ ตามช่วงวันที่ที่เลือก</p>
+    </div>
+  </div>
+  <div class="page-hero-chips">
+    <span class="hero-chip"><i class="bi bi-journal-text"></i>ใบยืม <strong><%= borrowSummary.total_borrows %></strong></span>
+    <span class="hero-chip"><i class="bi bi-journal-bookmark"></i>รายการหนังสือ <strong><%= itemSummary.total_items %></strong></span>
+    <span class="hero-chip"><i class="bi bi-cash-coin"></i>ค่าปรับที่เก็บได้ <strong><%= Number(fineSummary.fines_collected).toFixed(2) %></strong> บาท</span>
+  </div>
+</div>
+
+<% if (dateError) { %>
+  <div class="alert alert-warning d-flex align-items-start" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2 mt-1"></i>
+    <div><%= dateError %></div>
+  </div>
+<% } %>
+
+<!-- ตัวกรองช่วงวันที่ -->
+<div class="card filter-card mb-3">
+  <div class="card-body">
+    <form action="/admin/reports" method="GET" class="row g-2 align-items-end">
+      <div class="col-12 col-sm-6 col-lg-4">
+        <label for="from" class="form-label small fw-semibold">วันที่เริ่มต้น (ช่วงวันที่ยืม)</label>
+        <input type="date" class="form-control" id="from" name="from" value="<%= from %>">
+      </div>
+      <div class="col-12 col-sm-6 col-lg-4">
+        <label for="to" class="form-label small fw-semibold">วันที่สิ้นสุด</label>
+        <input type="date" class="form-control" id="to" name="to" value="<%= to %>">
+      </div>
+      <div class="col-12 col-lg-4 d-flex gap-2">
+        <button type="submit" class="btn btn-library flex-grow-1">
+          <i class="bi bi-funnel me-1"></i> แสดงรายงาน
+        </button>
+        <% if (from || to) { %>
+          <a href="/admin/reports" class="btn btn-outline-secondary" title="ล้างช่วงวันที่" aria-label="ล้างช่วงวันที่">
+            <i class="bi bi-x-lg"></i>
+          </a>
+        <% } %>
+      </div>
+    </form>
+    <div class="small text-muted mt-2">
+      <% if (from || to) { %>
+        ช่วงข้อมูล: <%= from || 'เริ่มต้น' %> ถึง <%= to || 'ปัจจุบัน' %> (ใช้กับรายงานการยืมและค่าปรับ)
+      <% } else { %>
+        กำลังแสดงข้อมูลทั้งหมด (ยังไม่ได้เลือกช่วงวันที่)
+      <% } %>
+      &middot; รายการเกินกำหนดแสดงสถานะปัจจุบันทั้งหมด
+    </div>
+  </div>
+</div>
+
+<!-- สรุปภาพรวม -->
+<div class="row g-3 mb-3">
+  <div class="col-12 col-sm-6 col-xl-4">
+    <div class="card stat-card stat-card-green h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon stat-icon-green"><i class="bi bi-journal-text"></i></div>
+        <div>
+          <div class="stat-label">ใบยืมในช่วงที่เลือก</div>
+          <div class="stat-value"><%= borrowSummary.total_borrows %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-4">
+    <div class="card stat-card stat-card-teal h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon stat-icon-teal"><i class="bi bi-journal-bookmark"></i></div>
+        <div>
+          <div class="stat-label">รายการหนังสือที่ถูกยืม</div>
+          <div class="stat-value"><%= itemSummary.total_items %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-4">
+    <div class="card stat-card stat-card-blue h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon stat-icon-blue"><i class="bi bi-check-circle"></i></div>
+        <div>
+          <div class="stat-label">คืนแล้ว</div>
+          <div class="stat-value"><%= itemSummary.returned_items %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-4">
+    <div class="card stat-card stat-card-orange h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon stat-icon-orange"><i class="bi bi-hourglass-split"></i></div>
+        <div>
+          <div class="stat-label">ยังไม่คืน (ในช่วงที่เลือก)</div>
+          <div class="stat-value"><%= itemSummary.unreturned_items %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-4">
+    <div class="card stat-card stat-card-orange h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon stat-icon-orange"><i class="bi bi-exclamation-circle"></i></div>
+        <div>
+          <div class="stat-label">เกินกำหนด (ปัจจุบัน)</div>
+          <div class="stat-value"><%= pendingSummary.overdue_items_now %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-4">
+    <div class="card stat-card stat-card-green h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon stat-icon-green"><i class="bi bi-cash-coin"></i></div>
+        <div>
+          <div class="stat-label">ค่าปรับที่เก็บได้ (บาท)</div>
+          <div class="stat-value"><%= Number(fineSummary.fines_collected).toFixed(2) %></div>
+          <div class="small text-muted">ค้างประมาณ <%= Number(pendingSummary.pending_fine).toFixed(2) %> บาท</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- สถิติรายเดือน -->
+<div class="card panel-card mb-3">
+  <div class="card-body p-3 p-md-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <div>
+        <div class="section-eyebrow">แนวโน้ม 6 เดือนล่าสุด</div>
+        <h3 class="h6 fw-bold mb-0">สถิติการยืม-คืนรายเดือน</h3>
+      </div>
+      <div class="small text-muted">
+        <span class="legend-dot legend-borrow"></span>จำนวนการยืม
+        <span class="legend-dot legend-return ms-2"></span>จำนวนการคืน
+      </div>
+    </div>
+
+    <div class="month-list">
+      <% months.forEach(function (m) { %>
+        <div class="month-row">
+          <span class="month-label"><%= m.label %></span>
+          <div class="month-bars">
+            <div class="month-bar-line">
+              <span class="month-bar month-bar-borrow" style="width: <%= m.borrows > 0 ? Math.max(4, Math.round((m.borrows / maxMonthly) * 100)) : 0 %>%"></span>
+              <span class="month-count">ยืม <%= m.borrows %></span>
+            </div>
+            <div class="month-bar-line">
+              <span class="month-bar month-bar-return" style="width: <%= m.returns > 0 ? Math.max(4, Math.round((m.returns / maxMonthly) * 100)) : 0 %>%"></span>
+              <span class="month-count">คืน <%= m.returns %></span>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  </div>
+</div>
+
+<!-- หนังสือยอดนิยม + สมาชิกที่ยืมมากที่สุด -->
+<div class="row g-3 mb-3">
+  <div class="col-12 col-xl-6">
+    <div class="card panel-card h-100">
+      <div class="card-body p-3 p-md-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div>
+            <div class="section-eyebrow">อันดับการยืม</div>
+            <h3 class="h6 fw-bold mb-0">หนังสือยอดนิยม 10 อันดับ</h3>
+          </div>
+          <a href="/admin/reports/export?report=books&from=<%= encodeURIComponent(from) %>&to=<%= encodeURIComponent(to) %>" class="btn btn-sm btn-outline-library">
+            <i class="bi bi-download me-1"></i> ส่งออก CSV
+          </a>
+        </div>
+
+        <% if (!topBooks.length) { %>
+          <div class="alert alert-info small mb-0" role="alert">
+            <i class="bi bi-info-circle me-1"></i>ไม่มีข้อมูลการยืมในช่วงที่เลือก
+          </div>
+        <% } else { %>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0 books-table">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">หนังสือ</th>
+                  <th scope="col">หมวด</th>
+                  <th scope="col" class="text-center">ยืม</th>
+                  <th scope="col" class="text-center">ค้างคืน</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% topBooks.forEach(function (b, index) { %>
+                  <tr>
+                    <td><span class="rank-badge <%= index < 3 ? 'rank-top' : '' %>"><%= index + 1 %></span></td>
+                    <td>
+                      <a href="/admin/books/<%= b.id %>" class="book-title-link"><%= b.title %></a>
+                      <div class="small text-muted"><i class="bi bi-pencil me-1"></i><%= b.author %> &middot; <%= b.call_number %></div>
+                    </td>
+                    <td>
+                      <span class="cat-pill">
+                        <span class="cat-code"><%= b.category_code %></span>
+                        <%= b.category_name %>
+                      </span>
+                    </td>
+                    <td class="text-center"><span class="stock-badge stock-ok"><%= b.borrow_count %> ครั้ง</span></td>
+                    <td class="text-center">
+                      <% if (Number(b.unreturned_count) > 0) { %>
+                        <span class="stock-badge stock-warn"><%= b.unreturned_count %></span>
+                      <% } else { %>
+                        <span class="text-muted small">0</span>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-6">
+    <div class="card panel-card h-100">
+      <div class="card-body p-3 p-md-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div>
+            <div class="section-eyebrow">อันดับสมาชิก</div>
+            <h3 class="h6 fw-bold mb-0">สมาชิกที่ยืมมากที่สุด 10 อันดับ</h3>
+          </div>
+          <a href="/admin/reports/export?report=members&from=<%= encodeURIComponent(from) %>&to=<%= encodeURIComponent(to) %>" class="btn btn-sm btn-outline-library">
+            <i class="bi bi-download me-1"></i> ส่งออก CSV
+          </a>
+        </div>
+
+        <% if (!topMembers.length) { %>
+          <div class="alert alert-info small mb-0" role="alert">
+            <i class="bi bi-info-circle me-1"></i>ไม่มีข้อมูลการยืมในช่วงที่เลือก
+          </div>
+        <% } else { %>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0 books-table">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">สมาชิก</th>
+                  <th scope="col" class="text-center">ใบยืม</th>
+                  <th scope="col" class="text-center">เล่ม</th>
+                  <th scope="col" class="text-center">ค้างคืน</th>
+                  <th scope="col" class="text-end">ค่าปรับ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% topMembers.forEach(function (m, index) { %>
+                  <tr>
+                    <td><span class="rank-badge <%= index < 3 ? 'rank-top' : '' %>"><%= index + 1 %></span></td>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <span class="member-avatar" aria-hidden="true"><%= m.full_name.trim().charAt(0) %></span>
+                        <div class="min-w-0">
+                          <div class="member-name"><%= m.full_name %></div>
+                          <div class="member-username"><i class="bi bi-person me-1"></i><%= m.username %></div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="text-center"><%= m.borrow_count %></td>
+                    <td class="text-center fw-semibold"><%= m.item_count %></td>
+                    <td class="text-center">
+                      <% if (Number(m.active_items) > 0) { %>
+                        <span class="stock-badge stock-warn"><%= m.active_items %></span>
+                      <% } else { %>
+                        <span class="text-muted small">0</span>
+                      <% } %>
+                    </td>
+                    <td class="text-end"><%= Number(m.total_fine).toFixed(2) %> บาท</td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- รายการเกินกำหนด -->
+<div class="card panel-card mb-3">
+  <div class="card-body p-3 p-md-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <div>
+        <div class="section-eyebrow">ติดตามการคืน</div>
+        <h3 class="h6 fw-bold mb-0">
+          รายการเกินกำหนด
+          <span class="stock-badge stock-out ms-1"><%= overdueItems.length %> เล่ม</span>
+        </h3>
+      </div>
+      <a href="/admin/reports/export?report=overdue" class="btn btn-sm btn-outline-library">
+        <i class="bi bi-download me-1"></i> ส่งออก CSV
+      </a>
+    </div>
+
+    <% if (!overdueItems.length) { %>
+      <div class="alert alert-success small mb-0" role="alert">
+        <i class="bi bi-check-circle me-1"></i>ไม่มีรายการเกินกำหนดในขณะนี้
+      </div>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0 books-table">
+          <thead>
+            <tr>
+              <th scope="col">ใบยืม</th>
+              <th scope="col">สมาชิก</th>
+              <th scope="col">หนังสือ</th>
+              <th scope="col">กำหนดคืน</th>
+              <th scope="col" class="text-center">เกินกำหนด</th>
+              <th scope="col" class="text-end">ค่าปรับประมาณ</th>
+              <th scope="col" class="text-end">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% overdueItems.forEach(function (o) { %>
+              <tr>
+                <td><span class="call-badge">#<%= o.borrow_id %></span></td>
+                <td>
+                  <div class="member-name"><%= o.full_name %></div>
+                  <div class="member-username"><i class="bi bi-person me-1"></i><%= o.username %></div>
+                </td>
+                <td>
+                  <a href="/admin/books/<%= o.book_id %>" class="book-title-link"><%= o.title %></a>
+                  <div class="small text-muted"><%= o.call_number %> &middot; <%= o.category_code %> <%= o.category_name %></div>
+                </td>
+                <td class="small text-danger fw-semibold"><%= o.due_date %></td>
+                <td class="text-center"><span class="stock-badge stock-out"><%= o.overdue_days %> วัน</span></td>
+                <td class="text-end fw-semibold text-danger"><%= Number(o.estimated_fine).toFixed(2) %> บาท</td>
+                <td class="text-end">
+                  <a href="/admin/borrows/<%= o.borrow_id %>" class="btn btn-sm btn-outline-library">
+                    <i class="bi bi-eye me-1"></i> ใบยืม
+                  </a>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<!-- รายงานค่าปรับ -->
+<div class="card panel-card">
+  <div class="card-body p-3 p-md-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <div>
+        <div class="section-eyebrow">รายได้ค่าปรับ</div>
+        <h3 class="h6 fw-bold mb-0">
+          รายงานค่าปรับที่เก็บได้
+          <span class="stock-badge stock-ok ms-1"><%= Number(fineSummary.fines_collected).toFixed(2) %> บาท</span>
+        </h3>
+      </div>
+      <a href="/admin/reports/export?report=fines&from=<%= encodeURIComponent(from) %>&to=<%= encodeURIComponent(to) %>" class="btn btn-sm btn-outline-library">
+        <i class="bi bi-download me-1"></i> ส่งออก CSV
+      </a>
+    </div>
+
+    <% if (!fineItems.length) { %>
+      <div class="alert alert-info small mb-0" role="alert">
+        <i class="bi bi-info-circle me-1"></i>ไม่มีรายการค่าปรับในช่วงที่เลือก
+      </div>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0 books-table">
+          <thead>
+            <tr>
+              <th scope="col">ใบยืม</th>
+              <th scope="col">สมาชิก</th>
+              <th scope="col">หนังสือ</th>
+              <th scope="col">กำหนดคืน</th>
+              <th scope="col">วันที่คืน</th>
+              <th scope="col" class="text-center">เกินกำหนด</th>
+              <th scope="col" class="text-end">ค่าปรับ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% fineItems.forEach(function (f) { %>
+              <tr>
+                <td><span class="call-badge">#<%= f.borrow_id %></span></td>
+                <td>
+                  <div class="member-name"><%= f.full_name %></div>
+                  <div class="member-username"><i class="bi bi-person me-1"></i><%= f.username %></div>
+                </td>
+                <td>
+                  <a href="/admin/books/<%= f.book_id %>" class="book-title-link"><%= f.title %></a>
+                  <div class="small text-muted"><%= f.call_number %></div>
+                </td>
+                <td class="small"><%= f.due_date %></td>
+                <td class="small"><%= f.return_date %></td>
+                <td class="text-center"><span class="stock-badge stock-warn"><%= f.late_days %> วัน</span></td>
+                <td class="text-end fw-semibold"><%= Number(f.fine_amount).toFixed(2) %> บาท</td>
+              </tr>
+            <% }); %>
+            <tr class="report-total-row">
+              <td colspan="6" class="text-end">รวมค่าปรับที่เก็บได้</td>
+              <td class="text-end"><%= Number(fineSummary.fines_collected).toFixed(2) %> บาท</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../../partials/admin-footer') %>

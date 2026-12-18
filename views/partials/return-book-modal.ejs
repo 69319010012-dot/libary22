@@ -1,0 +1,50 @@
+<div class="modal fade" id="returnBookModal" tabindex="-1" aria-labelledby="returnBookModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h2 class="modal-title h5 fw-bold" id="returnBookModalLabel">
+          <i class="bi bi-arrow-return-left me-2"></i>ยืนยันการรับคืนหนังสือ
+        </h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small mb-1">หนังสือที่จะรับคืน</p>
+        <p class="fw-bold fs-5 mb-3" id="returnBookTitle">-</p>
+
+        <div class="stock-info-box mb-3">
+          <div class="borrow-summary-row">
+            <span class="text-muted">กำหนดคืน</span>
+            <span class="fw-semibold" id="returnDueDate">-</span>
+          </div>
+          <div class="borrow-summary-row">
+            <span class="text-muted">เกินกำหนด</span>
+            <span class="fw-semibold" id="returnOverdueDays">0 วัน</span>
+          </div>
+          <div class="borrow-summary-row">
+            <span class="text-muted">ค่าปรับ (5 บาท/วัน/เล่ม)</span>
+            <span class="fw-bold" id="returnFine">0.00 บาท</span>
+          </div>
+        </div>
+
+        <div class="alert alert-warning small mb-0 d-none" role="alert" id="returnOverdueWarn">
+          <i class="bi bi-exclamation-triangle-fill me-1"></i>
+          หนังสือเล่มนี้เกินกำหนดคืน กรุณาเก็บค่าปรับจากสมาชิกก่อนยืนยันการรับคืน
+        </div>
+        <div class="alert alert-success small mb-0 d-none" role="alert" id="returnOnTimeInfo">
+          <i class="bi bi-check-circle me-1"></i>
+          หนังสือเล่มนี้คืนภายในกำหนด ไม่มีค่าปรับ
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+        <form id="returnBookForm" action="#" method="POST" class="m-0" data-loading>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="next" id="returnNext" value="detail">
+          <button type="submit" class="btn btn-library">
+            <i class="bi bi-check2-circle me-1"></i> ยืนยันการรับคืน
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

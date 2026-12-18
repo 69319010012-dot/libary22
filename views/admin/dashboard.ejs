@@ -1,0 +1,272 @@
+<%- include('../partials/admin-header') %>
+
+<%- include('../partials/flash') %>
+
+<div class="page-hero">
+  <div class="page-hero-main">
+    <div class="page-hero-icon"><i class="bi bi-stars"></i></div>
+    <div>
+      <div class="page-hero-eyebrow"><i class="bi bi-calendar3 me-1"></i><%= thaiDate %></div>
+      <h2 class="page-hero-title">สวัสดี <%= currentUser.full_name %></h2>
+      <p class="page-hero-sub">ภาพรวมห้องสมุดของคุณในวันนี้</p>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <span class="hero-chip"><i class="bi bi-arrow-left-right"></i>กำลังถูกยืม <strong><%= loanStats.active_loans %></strong></span>
+    <span class="hero-chip"><i class="bi bi-exclamation-circle"></i>เกินกำหนด <strong><%= loanStats.overdue_loans %></strong></span>
+    <span class="hero-chip"><i class="bi bi-cash-coin"></i>ค่าปรับที่เก็บได้ <strong><%= Number(fineStats.fines_collected).toFixed(2) %></strong> บาท</span>
+    <a href="/admin/borrows/new" class="btn btn-hero">
+      <i class="bi bi-plus-lg me-1"></i> สร้างรายการยืม
+    </a>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card stat-card stat-card-green h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon stat-icon-green"><i class="bi bi-journal-bookmark-fill"></i></div>
+        <div>
+          <div class="stat-label">ชื่อหนังสือในระบบ</div>
+          <div class="stat-value"><%= bookStats.title_count %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card stat-card stat-card-orange h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon stat-icon-orange"><i class="bi bi-collection-fill"></i></div>
+        <div>
+          <div class="stat-label">จำนวนเล่มทั้งหมด</div>
+          <div class="stat-value"><%= bookStats.total_copies %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card stat-card stat-card-teal h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon stat-icon-teal"><i class="bi bi-check-circle-fill"></i></div>
+        <div>
+          <div class="stat-label">พร้อมให้ยืม</div>
+          <div class="stat-value"><%= bookStats.available_copies %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card stat-card stat-card-blue h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon stat-icon-blue"><i class="bi bi-people-fill"></i></div>
+        <div>
+          <div class="stat-label">สมาชิกในระบบ</div>
+          <div class="stat-value"><%= userStats.member_count %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-12 col-xl-7">
+    <div class="card panel-card h-100">
+      <div class="card-body p-3 p-md-4">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+          <div>
+            <div class="section-eyebrow">สัดส่วนหนังสือในคลัง</div>
+            <h3 class="h6 fw-bold mb-0">หนังสือตามหมวด DDC</h3>
+          </div>
+          <span class="stock-badge stock-neutral"><i class="bi bi-grid-3x3-gap me-1"></i><%= categoryStats.category_count %> หมวด</span>
+        </div>
+
+        <div class="bar-list">
+          <% categoryBreakdown.forEach(function (c) { %>
+            <a href="/admin/books?category=<%= c.code %>" class="bar-row ddc-<%= c.code %>" title="ดูหนังสือในหมวด <%= c.code %> <%= c.name %>">
+              <span class="bar-code"><%= c.code %></span>
+              <span class="bar-info">
+                <span class="bar-name"><%= c.name %></span>
+                <span class="bar-track">
+                  <span class="bar-fill" style="width: <%= Math.max(6, Math.round((Number(c.titles) / maxTitles) * 100)) %>%"></span>
+                </span>
+              </span>
+              <span class="bar-count"><%= c.titles %> เล่ม</span>
+            </a>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-5">
+    <div class="card panel-card h-100">
+      <div class="card-body p-3 p-md-4 d-flex flex-column">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+          <div>
+            <div class="section-eyebrow">เพิ่มเข้าคลังล่าสุด</div>
+            <h3 class="h6 fw-bold mb-0">หนังสือมาใหม่</h3>
+          </div>
+          <a href="/admin/books" class="small fw-semibold text-decoration-none link-green">
+            ดูทั้งหมด <i class="bi bi-chevron-right"></i>
+          </a>
+        </div>
+
+        <div class="latest-list">
+          <% latestBooks.forEach(function (b) { %>
+            <a href="/admin/books/<%= b.id %>" class="latest-item">
+              <span class="book-thumb ddc-<%= b.category_code %>" aria-hidden="true">
+                <i class="bi bi-book"></i>
+                <span><%= b.category_code %></span>
+              </span>
+              <span class="latest-text">
+                <span class="latest-title"><%= b.title %></span>
+                <span class="latest-sub"><%= b.author %> &middot; <%= b.call_number %></span>
+              </span>
+            </a>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-12 col-xl-6">
+    <div class="card panel-card h-100">
+      <div class="card-body p-3 p-md-4">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+          <div>
+            <div class="section-eyebrow">อันดับการยืม</div>
+            <h3 class="h6 fw-bold mb-0">หนังสือยอดนิยม</h3>
+          </div>
+          <a href="/admin/reports" class="small fw-semibold text-decoration-none link-green">
+            ดูรายงาน <i class="bi bi-chevron-right"></i>
+          </a>
+        </div>
+
+        <% if (!topBooks.length) { %>
+          <div class="alert alert-info small mb-0" role="alert">
+            <i class="bi bi-info-circle me-1"></i>ยังไม่มีข้อมูลการยืม
+          </div>
+        <% } else { %>
+          <div class="latest-list">
+            <% topBooks.forEach(function (b, index) { %>
+              <a href="/admin/books/<%= b.id %>" class="latest-item">
+                <span class="rank-badge <%= index < 3 ? 'rank-top' : '' %>"><%= index + 1 %></span>
+                <span class="book-thumb ddc-<%= b.category_code %>" aria-hidden="true">
+                  <i class="bi bi-book"></i>
+                  <span><%= b.category_code %></span>
+                </span>
+                <span class="latest-text">
+                  <span class="latest-title"><%= b.title %></span>
+                  <span class="latest-sub"><%= b.author %> &middot; <%= b.call_number %></span>
+                </span>
+                <span class="stock-badge stock-neutral ms-auto"><%= b.borrow_count %> ครั้ง</span>
+              </a>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-6">
+    <div class="card panel-card h-100">
+      <div class="card-body p-3 p-md-4">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+          <div>
+            <div class="section-eyebrow">ติดตามการคืน</div>
+            <h3 class="h6 fw-bold mb-0">รายการเกินกำหนดล่าสุด</h3>
+          </div>
+          <a href="/admin/returns" class="small fw-semibold text-decoration-none link-green">
+            รับคืน <i class="bi bi-chevron-right"></i>
+          </a>
+        </div>
+
+        <% if (!overdueList.length) { %>
+          <div class="alert alert-success small mb-0" role="alert">
+            <i class="bi bi-check-circle me-1"></i>ไม่มีรายการเกินกำหนดในขณะนี้
+          </div>
+        <% } else { %>
+          <div class="latest-list">
+            <% overdueList.forEach(function (o) { %>
+              <a href="/admin/borrows/<%= o.borrow_id %>" class="latest-item">
+                <span class="member-avatar" aria-hidden="true"><%= o.full_name.trim().charAt(0) %></span>
+                <span class="latest-text">
+                  <span class="latest-title"><%= o.title %></span>
+                  <span class="latest-sub"><%= o.full_name %> &middot; กำหนดคืน <%= o.due_date %></span>
+                </span>
+                <span class="stock-badge stock-out ms-auto">เกิน <%= o.overdue_days %> วัน</span>
+              </a>
+            <% }); %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-md-6 col-xl-4">
+    <a href="/admin/borrows" class="quick-card">
+      <span class="quick-icon"><i class="bi bi-arrow-left-right"></i></span>
+      <span>
+        <span class="quick-title">รายการยืมหนังสือ</span>
+        <span class="quick-desc d-block">สร้างรายการยืมและติดตามกำหนดคืน</span>
+      </span>
+      <i class="bi bi-chevron-right quick-arrow"></i>
+    </a>
+  </div>
+  <div class="col-12 col-md-6 col-xl-4">
+    <a href="/admin/returns" class="quick-card">
+      <span class="quick-icon"><i class="bi bi-arrow-return-left"></i></span>
+      <span>
+        <span class="quick-title">รับคืนหนังสือ</span>
+        <span class="quick-desc d-block">รับคืนทีละเล่มพร้อมคำนวณค่าปรับ</span>
+      </span>
+      <i class="bi bi-chevron-right quick-arrow"></i>
+    </a>
+  </div>
+  <div class="col-12 col-md-6 col-xl-4">
+    <a href="/admin/books" class="quick-card">
+      <span class="quick-icon"><i class="bi bi-journal-bookmark"></i></span>
+      <span>
+        <span class="quick-title">จัดการหนังสือ</span>
+        <span class="quick-desc d-block">เพิ่ม แก้ไข ลบ ค้นหา และดูรายละเอียดหนังสือ</span>
+      </span>
+      <i class="bi bi-chevron-right quick-arrow"></i>
+    </a>
+  </div>
+  <div class="col-12 col-md-6 col-xl-4">
+    <a href="/admin/categories" class="quick-card">
+      <span class="quick-icon"><i class="bi bi-grid-3x3-gap"></i></span>
+      <span>
+        <span class="quick-title">หมวดหมู่หนังสือ DDC</span>
+        <span class="quick-desc d-block">จัดการ 10 หมวดหลักและหมวดย่อยตามระบบ DDC</span>
+      </span>
+      <i class="bi bi-chevron-right quick-arrow"></i>
+    </a>
+  </div>
+  <div class="col-12 col-md-6 col-xl-4">
+    <a href="/admin/members" class="quick-card">
+      <span class="quick-icon"><i class="bi bi-people"></i></span>
+      <span>
+        <span class="quick-title">จัดการสมาชิก</span>
+        <span class="quick-desc d-block">เพิ่ม แก้ไข ลบ และค้นหาสมาชิกของห้องสมุด</span>
+      </span>
+      <i class="bi bi-chevron-right quick-arrow"></i>
+    </a>
+  </div>
+  <div class="col-12 col-md-6 col-xl-4">
+    <a href="/admin/reports" class="quick-card">
+      <span class="quick-icon"><i class="bi bi-bar-chart-line"></i></span>
+      <span>
+        <span class="quick-title">รายงานและสถิติ</span>
+        <span class="quick-desc d-block">สรุปการยืม-คืน หนังสือยอดนิยม และค่าปรับ</span>
+      </span>
+      <i class="bi bi-chevron-right quick-arrow"></i>
+    </a>
+  </div>
+</div>
+
+<%- include('../partials/admin-footer') %>

@@ -1,0 +1,22 @@
+# Dependencies (ติดตั้งใหม่ได้ด้วย npm install)
+node_modules/
+
+# ข้อมูลลับของแต่ละเครื่อง ห้ามขึ้น GitHub
+.env
+.env.local
+.env.*.local
+
+# Log และไฟล์ชั่วคราว
+*.log
+npm-debug.log*
+logs/
+tmp/
+temp/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp

@@ -1,0 +1,182 @@
+<%- include('../../partials/admin-header') %>
+
+<%- include('../../partials/flash') %>
+
+<div class="page-hero">
+  <div class="page-hero-main">
+    <div class="page-hero-icon"><i class="bi bi-journal-plus"></i></div>
+    <div>
+      <div class="page-hero-eyebrow">งานบริการยืม-คืน</div>
+      <h2 class="page-hero-title">สร้างรายการยืมหนังสือ</h2>
+      <p class="page-hero-sub">เลือกสมาชิกและหนังสือที่ต้องการยืม ระบบกำหนดคืนอัตโนมัติ <%= loanDays %> วัน</p>
+    </div>
+  </div>
+  <div class="page-hero-chips">
+    <a href="/admin/borrows" class="btn btn-hero-ghost">
+      <i class="bi bi-arrow-left me-1"></i> รายการยืม
+    </a>
+  </div>
+</div>
+
+<form id="borrowForm" action="/admin/borrows" method="POST" novalidate data-loading>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <div class="row g-3">
+    <div class="col-12 col-xl-8">
+      <!-- 1) เลือกสมาชิก -->
+      <div class="card form-card mb-3">
+        <div class="card-body p-3 p-md-4">
+          <div class="section-eyebrow">ขั้นตอนที่ 1</div>
+          <h3 class="h6 fw-bold mb-3">เลือกสมาชิกผู้ยืม</h3>
+
+          <label for="user_id" class="form-label fw-semibold">สมาชิก <span class="text-danger">*</span></label>
+          <select class="form-select <%= errors.user_id ? 'is-invalid' : '' %>" id="user_id" name="user_id" required>
+            <option value="" data-active="" data-name="" data-username="">-- เลือกสมาชิก --</option>
+            <% members.forEach(function (m) { %>
+              <option
+                value="<%= m.id %>"
+                data-active="<%= m.active_count %>"
+                data-name="<%= m.full_name %>"
+                data-username="<%= m.username %>"
+                <%= String(old.user_id) === String(m.id) ? 'selected' : '' %>
+              ><%= m.full_name %> (<%= m.username %>) — ยืมอยู่ <%= m.active_count %> เล่ม</option>
+            <% }); %>
+          </select>
+          <% if (errors.user_id) { %><div class="invalid-feedback d-block"><%= errors.user_id %></div><% } %>
+
+          <div id="borrowMemberInfo" class="borrow-member-info mt-3 d-none">
+            <div class="fw-semibold mb-1">
+              <i class="bi bi-person-check me-1"></i><span id="borrowMemberName"></span>
+            </div>
+            <div class="d-flex flex-wrap gap-3 small">
+              <span>ยืมอยู่ตอนนี้ <strong id="borrowMemberActive">0</strong> เล่ม</span>
+              <span>ยืมเพิ่มได้อีก <strong id="borrowMemberRemaining">0</strong> เล่ม</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2) เลือกหนังสือ -->
+      <div class="card form-card mb-3">
+        <div class="card-body p-3 p-md-4">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div>
+              <div class="section-eyebrow">ขั้นตอนที่ 2</div>
+              <h3 class="h6 fw-bold mb-0">เลือกหนังสือที่ต้องการยืม</h3>
+            </div>
+            <span class="stock-badge stock-ok" id="borrowSelectedCount">0 / <%= maxBooks %> เล่ม</span>
+          </div>
+
+          <div class="mb-3">
+            <label for="bookSearch" class="form-label small fw-semibold">ค้นหาหนังสือในรายการ</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input
+                type="search"
+                class="form-control"
+                id="bookSearch"
+                placeholder="ชื่อหนังสือ ผู้แต่ง เลขหมู่ หรือหมวดหมู่"
+                autocomplete="off"
+              >
+            </div>
+          </div>
+
+          <% if (errors.book_ids) { %>
+            <div class="alert alert-danger small" role="alert">
+              <i class="bi bi-exclamation-triangle-fill me-1"></i><%= errors.book_ids %>
+            </div>
+          <% } %>
+
+          <div class="borrow-book-list">
+            <% books.forEach(function (b) { %>
+              <% const unavailable = Number(b.available_copies) < 1; %>
+              <label class="borrow-book-item <%= unavailable ? 'is-unavailable' : '' %>">
+                <input
+                  type="checkbox"
+                  name="book_ids"
+                  value="<%= b.id %>"
+                  data-unavailable="<%= unavailable ? '1' : '0' %>"
+                  <%= old.book_ids.map(String).includes(String(b.id)) ? 'checked' : '' %>
+                  <%= unavailable ? 'disabled' : '' %>
+                >
+                <span class="book-thumb ddc-<%= b.category_code %>" aria-hidden="true">
+                  <i class="bi bi-book"></i>
+                  <span><%= b.category_code %></span>
+                </span>
+                <span class="borrow-book-info">
+                  <span class="borrow-book-title"><%= b.title %></span>
+                  <span class="borrow-book-meta">
+                    <span><i class="bi bi-pencil me-1"></i><%= b.author %></span>
+                    <span><i class="bi bi-upc me-1"></i><%= b.call_number %></span>
+                    <span><i class="bi bi-grid-3x3-gap me-1"></i><%= b.category_code %> <%= b.category_name %></span>
+                  </span>
+                </span>
+                <span class="borrow-book-side">
+                  <% if (unavailable) { %>
+                    <span class="stock-badge stock-out"><i class="bi bi-x-circle me-1"></i>หมด</span>
+                  <% } else { %>
+                    <span class="stock-badge stock-ok">พร้อมยืม <%= b.available_copies %>/<%= b.total_copies %></span>
+                  <% } %>
+                </span>
+              </label>
+            <% }); %>
+          </div>
+          <div id="bookSearchEmpty" class="text-center text-muted small py-3 d-none">
+            <i class="bi bi-search me-1"></i>ไม่พบหนังสือที่ค้นหา
+          </div>
+        </div>
+      </div>
+
+      <!-- 3) สรุปวันที่ -->
+      <div class="card form-card mb-3">
+        <div class="card-body p-3 p-md-4">
+          <div class="section-eyebrow">ขั้นตอนที่ 3</div>
+          <h3 class="h6 fw-bold mb-3">ตรวจสอบวันที่และยืนยันการยืม</h3>
+          <div class="stock-info-box">
+            <div class="borrow-summary-row">
+              <span class="text-muted">วันที่ยืม</span>
+              <span class="fw-semibold"><%= todayThai %> (<%= today %>)</span>
+            </div>
+            <div class="borrow-summary-row">
+              <span class="text-muted">กำหนดคืน (ยืม <%= loanDays %> วัน)</span>
+              <span class="fw-semibold text-success"><%= dueDateThai %> (<%= dueDate %>)</span>
+            </div>
+            <div class="borrow-summary-row">
+              <span class="text-muted">จำนวนสูงสุดต่อคน</span>
+              <span class="fw-semibold"><%= maxBooks %> เล่ม (นับรวมเล่มที่ยังไม่คืน)</span>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 pt-3">
+            <button type="submit" class="btn btn-library px-4">
+              <i class="bi bi-check2-circle me-1"></i> ยืนยันการยืม
+            </button>
+            <a href="/admin/borrows" class="btn btn-outline-secondary">ยกเลิก</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+      <div class="card helper-card">
+        <div class="card-body">
+          <h2 class="h6 fw-bold mb-2"><i class="bi bi-info-circle me-1"></i> กติกาการยืมหนังสือ</h2>
+          <ul class="helper-list small mb-3">
+            <li>สมาชิกยืมได้สูงสุด <strong><%= maxBooks %> เล่มต่อคน</strong> นับรวมทุกเล่มที่ยังไม่คืน</li>
+            <li>กำหนดคืน <strong><%= loanDays %> วัน</strong> นับจากวันที่ยืม (ระบบคำนวณให้อัตโนมัติ)</li>
+            <li>ห้ามยืมหนังสือที่จำนวนเล่มพร้อมให้ยืมเหลือ 0</li>
+            <li>เมื่อบันทึก ระบบจะตัดจำนวนเล่มพร้อมให้ยืมทันที</li>
+            <li>หากยืมครบโควตา ต้องคืนหนังสือก่อนจึงจะยืมเพิ่มได้</li>
+          </ul>
+          <div class="helper-divider"></div>
+          <p class="small text-muted mb-0">
+            <i class="bi bi-lightbulb me-1"></i>
+            ระบบตรวจสอบโควตาและจำนวนเล่มอีกครั้งในฐานข้อมูลก่อนบันทึก เพื่อกันการยืมซ้อนกัน
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<%- include('../../partials/admin-footer') %>

@@ -1,0 +1,131 @@
+<%- include('partials/header') %>
+
+<main class="auth-main flex-grow-1 d-flex align-items-center py-4 py-md-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-10 col-xl-9">
+        <div class="auth-card">
+          <section class="auth-brand-panel" aria-label="ข้อมูลระบบ">
+            <div class="auth-brand-top">
+              <span class="auth-brand-logo"><i class="bi bi-book-half"></i></span>
+              <span>ห้องสมุด</span>
+            </div>
+            <h2>ระบบยืม-คืนหนังสือห้องสมุด</h2>
+            <p>
+              จัดการหนังสือ ค้นหา และจัดหมวดหมู่ตามระบบทศนิยมดิวอี้ (DDC)
+              พร้อมติดตามการยืม-คืนได้ในที่เดียว
+            </p>
+            <ul class="auth-feature-list">
+              <li>
+                <i class="bi bi-grid-3x3-gap-fill"></i>
+                <span>หมวดหมู่หนังสือ 10 หมวดหลักตามหลัก DDC</span>
+              </li>
+              <li>
+                <i class="bi bi-search"></i>
+                <span>ค้นหาหนังสือจากชื่อเรื่อง ผู้แต่ง หรือเลขหมู่</span>
+              </li>
+              <li>
+                <i class="bi bi-journal-check"></i>
+                <span>ยืม-คืนเป็นระบบ ตรวจสอบจำนวนเล่มได้ทุกครั้ง</span>
+              </li>
+            </ul>
+            <div class="auth-brand-footer">
+              <i class="bi bi-shield-lock"></i>
+              รหัสผ่านถูกเก็บแบบเข้ารหัส และทุกฟอร์มมีการป้องกัน CSRF
+            </div>
+          </section>
+
+          <section class="auth-form-panel" aria-label="ฟอร์มเข้าสู่ระบบ">
+            <div class="mb-4">
+              <div class="section-eyebrow">ยินดีต้อนรับ</div>
+              <h1 class="h4 fw-bold mb-1">เข้าสู่ระบบ</h1>
+              <p class="text-muted small mb-0">กรอกชื่อผู้ใช้และรหัสผ่านเพื่อเข้าใช้งาน</p>
+            </div>
+
+            <%- include('partials/flash') %>
+
+            <% if (loggedOut) { %>
+              <div class="alert alert-success d-flex align-items-center" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <div>ออกจากระบบเรียบร้อยแล้ว</div>
+              </div>
+            <% } %>
+
+            <% if (formError) { %>
+              <div class="alert alert-danger d-flex align-items-start" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2 mt-1"></i>
+                <div><%= formError %></div>
+              </div>
+            <% } %>
+
+            <% if (validationErrors && validationErrors.length) { %>
+              <div class="alert alert-danger" role="alert">
+                <div class="fw-semibold mb-1">
+                  <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                  กรุณาตรวจสอบข้อมูล
+                </div>
+                <ul class="mb-0 ps-4 small">
+                  <% validationErrors.forEach(function (msg) { %>
+                    <li><%= msg %></li>
+                  <% }); %>
+                </ul>
+              </div>
+            <% } %>
+
+            <form action="/login" method="POST" novalidate data-loading>
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+              <div class="mb-3">
+                <label for="username" class="form-label">ชื่อผู้ใช้</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-person"></i></span>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="username"
+                    name="username"
+                    value="<%= old.username %>"
+                    maxlength="50"
+                    autocomplete="username"
+                    placeholder="กรอกชื่อผู้ใช้"
+                    required
+                    autofocus
+                  >
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label for="password" class="form-label">รหัสผ่าน</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="password"
+                    name="password"
+                    maxlength="100"
+                    autocomplete="current-password"
+                    placeholder="กรอกรหัสผ่าน"
+                    required
+                  >
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-library w-100 py-2">
+                <i class="bi bi-box-arrow-in-right me-1"></i>
+                เข้าสู่ระบบ
+              </button>
+            </form>
+
+            <p class="text-muted small mt-3 mb-0">
+              <i class="bi bi-info-circle me-1"></i>
+              หากลืมรหัสผ่าน กรุณาติดต่อเจ้าหน้าที่ห้องสมุด
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

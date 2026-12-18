@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | ระบบยืม-คืนหนังสือห้องสมุด</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <nav class="navbar navbar-library shadow-sm">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+        <i class="bi bi-book-half"></i>
+        <span>ห้องสมุด</span>
+      </a>
+      <% if (currentUser) { %>
+        <div class="d-flex align-items-center gap-2 gap-sm-3">
+          <span class="text-white small text-truncate user-label">
+            <i class="bi bi-person-circle me-1"></i>
+            <span class="d-none d-sm-inline"><%= currentUser.full_name %></span>
+            <span class="badge bg-light text-dark ms-1">
+              <%= currentUser.role === 'admin' ? 'ผู้ดูแลระบบ' : 'สมาชิก' %>
+            </span>
+          </span>
+          <form action="/logout" method="POST" class="m-0" data-loading>
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-sm btn-outline-light">
+              <i class="bi bi-box-arrow-right me-1"></i>
+              <span class="d-none d-sm-inline">ออกจากระบบ</span>
+            </button>
+          </form>
+        </div>
+      <% } %>
+    </div>
+  </nav>

@@ -1,0 +1,220 @@
+<%- include('../../partials/admin-header') %>
+
+<%- include('../../partials/flash') %>
+
+<div class="page-hero">
+  <div class="page-hero-main">
+    <div class="page-hero-icon"><i class="bi bi-people"></i></div>
+    <div>
+      <div class="page-hero-eyebrow">ผู้ใช้งานห้องสมุด</div>
+      <h2 class="page-hero-title">จัดการสมาชิก</h2>
+      <p class="page-hero-sub">
+        <% if (q) { %>
+          ผลการค้นหา "<%= q %>" พบ <%= total %> คน
+        <% } else { %>
+          เพิ่ม แก้ไข ลบ และค้นหาสมาชิกของห้องสมุด
+        <% } %>
+      </p>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <span class="hero-chip"><i class="bi bi-people"></i><strong><%= stats.total_members %></strong> คน</span>
+    <span class="hero-chip"><i class="bi bi-book"></i>กำลังยืมอยู่ <strong><%= stats.active_members %></strong> คน</span>
+    <a href="/admin/members/new" class="btn btn-hero">
+      <i class="bi bi-person-plus me-1"></i> เพิ่มสมาชิกใหม่
+    </a>
+  </div>
+</div>
+
+<!-- ค้นหาสมาชิก -->
+<div class="card filter-card mb-3">
+  <div class="card-body">
+    <form action="/admin/members" method="GET" class="row g-2 align-items-end">
+      <div class="col-12 col-md-8 col-lg-6">
+        <label for="q" class="form-label small fw-semibold">ค้นหาสมาชิก</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input
+            type="search"
+            class="form-control"
+            id="q"
+            name="q"
+            value="<%= q %>"
+            maxlength="100"
+            placeholder="ชื่อ-นามสกุล ชื่อผู้ใช้ หรือเบอร์โทรศัพท์"
+          >
+        </div>
+      </div>
+      <div class="col-12 col-md-4 col-lg-3 d-flex gap-2">
+        <button type="submit" class="btn btn-library flex-grow-1">
+          <i class="bi bi-search me-1"></i> ค้นหา
+        </button>
+        <% if (q) { %>
+          <a href="/admin/members" class="btn btn-outline-secondary" title="ล้างคำค้นหา" aria-label="ล้างคำค้นหา">
+            <i class="bi bi-x-lg"></i>
+          </a>
+        <% } %>
+      </div>
+    </form>
+  </div>
+</div>
+
+<% if (!members.length) { %>
+  <div class="card empty-card">
+    <div class="card-body text-center py-5">
+      <div class="empty-icon mb-3"><i class="bi bi-person-x"></i></div>
+      <h2 class="h5 fw-bold mb-1">ไม่พบสมาชิก</h2>
+      <p class="text-muted mb-3">
+        <%= q ? 'ลองเปลี่ยนคำค้นหา หรือค้นหาด้วยชื่อผู้ใช้หรือเบอร์โทรศัพท์' : 'ยังไม่มีสมาชิกในระบบ เริ่มต้นด้วยการเพิ่มสมาชิกคนแรก' %>
+      </p>
+      <a href="/admin/members/new" class="btn btn-library"><i class="bi bi-person-plus me-1"></i> เพิ่มสมาชิกใหม่</a>
+    </div>
+  </div>
+<% } else { %>
+
+  <!-- ตาราง (เดสก์ท็อป) -->
+  <div class="card table-card d-none d-lg-block">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 books-table">
+        <thead>
+          <tr>
+            <th scope="col">สมาชิก</th>
+            <th scope="col">เบอร์โทรศัพท์</th>
+            <th scope="col">ประวัติการยืม</th>
+            <th scope="col">วันที่เพิ่ม</th>
+            <th scope="col" class="text-end">จัดการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% members.forEach(function (m) { %>
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-3">
+                  <span class="member-avatar" aria-hidden="true"><%= m.full_name.trim().charAt(0) %></span>
+                  <div class="min-w-0">
+                    <div class="member-name"><%= m.full_name %></div>
+                    <div class="member-username"><i class="bi bi-person me-1"></i><%= m.username %></div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <% if (m.phone) { %>
+                  <span class="small"><i class="bi bi-telephone me-1 text-muted"></i><%= m.phone %></span>
+                <% } else { %>
+                  <span class="text-muted small">ไม่ได้ระบุ</span>
+                <% } %>
+              </td>
+              <td>
+                <div class="d-flex flex-wrap gap-1">
+                  <span class="stock-badge stock-neutral">ยืมทั้งหมด <%= m.total_borrows %> ครั้ง</span>
+                  <% if (Number(m.active_borrows) > 0) { %>
+                    <span class="stock-badge stock-warn">กำลังยืม <%= m.active_borrows %> ใบ</span>
+                  <% } %>
+                </div>
+              </td>
+              <td class="small text-muted"><%= String(m.created_at).slice(0, 10) %></td>
+              <td class="text-end">
+                <div class="btn-group btn-group-sm" role="group" aria-label="จัดการสมาชิก">
+                  <a href="/admin/members/<%= m.id %>/edit" class="btn btn-outline-library" title="แก้ไข" aria-label="แก้ไข <%= m.full_name %>">
+                    <i class="bi bi-pencil-square"></i>
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger"
+                    title="ลบ"
+                    aria-label="ลบ <%= m.full_name %>"
+                    data-bs-toggle="modal"
+                    data-bs-target="#deleteMemberModal"
+                    data-member-id="<%= m.id %>"
+                    data-member-name="<%= m.full_name %>"
+                    data-member-username="<%= m.username %>"
+                    data-member-borrows="<%= m.total_borrows %>"
+                  >
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- การ์ด (แท็บเล็ต/มือถือ) -->
+  <div class="d-lg-none vstack gap-3">
+    <% members.forEach(function (m) { %>
+      <div class="card member-mobile-card">
+        <div class="card-body">
+          <div class="member-card-top">
+            <span class="member-avatar" aria-hidden="true"><%= m.full_name.trim().charAt(0) %></span>
+            <div class="min-w-0 flex-grow-1">
+              <div class="member-name text-truncate"><%= m.full_name %></div>
+              <div class="member-username"><i class="bi bi-person me-1"></i><%= m.username %></div>
+            </div>
+            <% if (Number(m.active_borrows) > 0) { %>
+              <span class="stock-badge stock-warn">กำลังยืม <%= m.active_borrows %> ใบ</span>
+            <% } %>
+          </div>
+
+          <div class="member-stats">
+            <span class="stock-badge stock-neutral">ยืมทั้งหมด <%= m.total_borrows %> ครั้ง</span>
+            <span class="stock-badge stock-neutral"><i class="bi bi-telephone me-1"></i><%= m.phone || 'ไม่ระบุเบอร์' %></span>
+            <span class="stock-badge stock-neutral"><i class="bi bi-calendar3 me-1"></i>เพิ่มเมื่อ <%= String(m.created_at).slice(0, 10) %></span>
+          </div>
+
+          <div class="d-flex gap-2">
+            <a href="/admin/members/<%= m.id %>/edit" class="btn btn-sm btn-outline-library flex-grow-1">
+              <i class="bi bi-pencil-square me-1"></i> แก้ไข
+            </a>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-danger"
+              aria-label="ลบ <%= m.full_name %>"
+              data-bs-toggle="modal"
+              data-bs-target="#deleteMemberModal"
+              data-member-id="<%= m.id %>"
+              data-member-name="<%= m.full_name %>"
+              data-member-username="<%= m.username %>"
+              data-member-borrows="<%= m.total_borrows %>"
+            >
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+
+  <!-- แบ่งหน้า -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+    <div class="small text-muted">
+      แสดง <%= (page - 1) * perPage + 1 %>–<%= Math.min(page * perPage, total) %> จาก <%= total %> คน
+    </div>
+    <% if (totalPages > 1) { %>
+      <nav aria-label="แบ่งหน้า">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item <%= page <= 1 ? 'disabled' : '' %>">
+            <a class="page-link" href="/admin/members?page=<%= page - 1 %>&q=<%= encodeURIComponent(q) %>" aria-label="หน้าก่อนหน้า">
+              <i class="bi bi-chevron-left"></i>
+            </a>
+          </li>
+          <% for (let p = 1; p <= totalPages; p++) { %>
+            <li class="page-item <%= p === page ? 'active' : '' %>">
+              <a class="page-link" href="/admin/members?page=<%= p %>&q=<%= encodeURIComponent(q) %>"><%= p %></a>
+            </li>
+          <% } %>
+          <li class="page-item <%= page >= totalPages ? 'disabled' : '' %>">
+            <a class="page-link" href="/admin/members?page=<%= page + 1 %>&q=<%= encodeURIComponent(q) %>" aria-label="หน้าถัดไป">
+              <i class="bi bi-chevron-right"></i>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    <% } %>
+  </div>
+<% } %>
+
+<%- include('../../partials/delete-member-modal') %>
+
+<%- include('../../partials/admin-footer') %>

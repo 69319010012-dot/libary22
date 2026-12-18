@@ -1,0 +1,2020 @@
+/* =====================================================================
+   style.css : ธีมสีและส่วนประกอบหน้าจอของระบบยืม-คืนหนังสือห้องสมุด
+   - เขียวเข้ม: สีหลัก (แถบนำทาง ปุ่มหลัก)
+   - ขาว / เทาอ่อน: พื้นหลังและการ์ด
+   - เขียวอ่อน: ข้อความสำเร็จ
+   - ส้ม: แจ้งเตือน
+   - แดง: ข้อผิดพลาด
+   ===================================================================== */
+:root {
+  --lib-green-dark: #14532d;
+  --lib-green: #166534;
+  --lib-green-light: #22c55e;
+  --lib-green-soft: #dcfce7;
+  --lib-green-text: #14532d;
+  --lib-gray-bg: #f4f6f4;
+  --lib-gray-border: #dee2e6;
+  --lib-orange-soft: #ffedd5;
+  --lib-orange-border: #fdba74;
+  --lib-orange-text: #7c2d12;
+  --lib-red-soft: #fee2e2;
+  --lib-red-border: #fca5a5;
+  --lib-red-text: #7f1d1d;
+  --lib-radius: 1rem;
+  --lib-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  --lib-shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.1);
+}
+
+body {
+  background-color: var(--lib-gray-bg);
+  color: #212529;
+  font-family: "Segoe UI", Tahoma, "Noto Sans Thai", "Leelawadee UI", sans-serif;
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+/* =====================================================================
+   หน้า Login / หน้าทั่วไป / หน้า Error
+   ===================================================================== */
+.navbar-library {
+  background-color: var(--lib-green-dark);
+}
+
+.navbar-library .navbar-brand {
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.navbar-library .navbar-brand:hover,
+.navbar-library .navbar-brand:focus {
+  color: #dcfce7;
+}
+
+.navbar-library .btn-outline-light:hover {
+  background-color: #ffffff;
+  color: var(--lib-green-dark);
+}
+
+.btn-library {
+  background-color: var(--lib-green-dark);
+  border-color: var(--lib-green-dark);
+  color: #ffffff;
+}
+
+.btn-library:hover,
+.btn-library:focus,
+.btn-library:active {
+  background-color: var(--lib-green);
+  border-color: var(--lib-green);
+  color: #ffffff;
+}
+
+.btn-library:focus-visible {
+  box-shadow: 0 0 0 0.25rem rgba(34, 197, 94, 0.35);
+}
+
+.btn-library:disabled,
+.btn-library.disabled {
+  background-color: var(--lib-green);
+  border-color: var(--lib-green);
+  color: #ffffff;
+  opacity: 0.65;
+}
+
+.btn-outline-library {
+  color: var(--lib-green-dark);
+  border-color: #a7f3d0;
+  background-color: #ffffff;
+}
+
+.btn-outline-library:hover,
+.btn-outline-library:focus,
+.btn-outline-library:active {
+  background-color: var(--lib-green-soft);
+  border-color: var(--lib-green);
+  color: var(--lib-green-dark);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--lib-green-light);
+  box-shadow: 0 0 0 0.25rem rgba(22, 101, 52, 0.15);
+}
+
+.input-group-text {
+  background-color: #ffffff;
+  color: var(--lib-green-dark);
+}
+
+.alert-success {
+  background-color: var(--lib-green-soft);
+  border-color: #86efac;
+  color: var(--lib-green-text);
+}
+
+.alert-danger {
+  background-color: var(--lib-red-soft);
+  border-color: var(--lib-red-border);
+  color: var(--lib-red-text);
+}
+
+.alert-warning {
+  background-color: var(--lib-orange-soft);
+  border-color: var(--lib-orange-border);
+  color: var(--lib-orange-text);
+}
+
+.login-card {
+  border-radius: 1rem;
+  border-top: 5px solid var(--lib-green-dark) !important;
+  overflow: hidden;
+}
+
+.login-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background-color: var(--lib-green-soft);
+  color: var(--lib-green-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+}
+
+.page-icon {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  border-radius: 0.75rem;
+  background-color: var(--lib-green-soft);
+  color: var(--lib-green-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+}
+
+.error-code {
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--lib-green-dark);
+}
+
+.footer-library {
+  background-color: #ffffff;
+  border-top: 1px solid var(--lib-gray-border);
+  color: #6c757d;
+}
+
+/* =====================================================================
+   โครงหน้าจอ Admin (Sidebar + Topbar + Content)
+   ===================================================================== */
+.admin-body {
+  background-color: var(--lib-gray-bg);
+}
+
+.admin-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.admin-sidebar {
+  width: 272px;
+  flex: 0 0 272px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background: linear-gradient(180deg, #14532d 0%, #0d3b20 100%);
+  color: #ffffff;
+  padding: 1.25rem 1rem;
+  gap: 0.15rem;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #ffffff;
+  text-decoration: none;
+  padding: 0.35rem 0.5rem 1.1rem;
+}
+
+.sidebar-brand:hover {
+  color: #ffffff;
+}
+
+.sidebar-brand small {
+  display: block;
+  color: #bbf7d0;
+  font-size: 0.72rem;
+}
+
+.sidebar-brand-icon {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 0.85rem;
+  background: rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+}
+
+.sidebar-section-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #86efac;
+  padding: 0.75rem 0.75rem 0.4rem;
+}
+
+.sidebar-nav {
+  gap: 0.25rem;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.7rem;
+  color: #dcfce7;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-link i {
+  width: 1.4rem;
+  text-align: center;
+  font-size: 1.1rem;
+}
+
+.sidebar-link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.sidebar-link.active {
+  background-color: #ffffff;
+  color: var(--lib-green-dark);
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.25rem 0.35rem;
+  color: #ffffff;
+  font-size: 0.85rem;
+}
+
+.sidebar-avatar,
+.topbar-avatar {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background-color: #dcfce7;
+  color: var(--lib-green-dark);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-avatar {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.admin-offcanvas {
+  width: 280px !important;
+  background: linear-gradient(180deg, #14532d 0%, #0d3b20 100%);
+  color: #ffffff;
+}
+
+.admin-offcanvas .offcanvas-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.admin-offcanvas .offcanvas-body {
+  padding-bottom: 1rem;
+}
+
+.admin-offcanvas .sidebar-link {
+  margin: 0 0.75rem;
+}
+
+.admin-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--lib-gray-border);
+  padding: 0.7rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.page-heading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0;
+  color: #0f172a;
+}
+
+.page-breadcrumb {
+  font-size: 0.75rem;
+  color: #6c757d;
+}
+
+.btn-icon {
+  border: 0;
+  background-color: transparent;
+  color: var(--lib-green-dark);
+  padding: 0.25rem 0.45rem;
+}
+
+.btn-icon:hover {
+  background-color: var(--lib-green-soft);
+}
+
+.topbar-user {
+  padding: 0.2rem 0.6rem 0.2rem 0.25rem;
+  border-radius: 999px;
+  background-color: #f1f5f1;
+}
+
+.admin-content {
+  flex: 1 1 auto;
+  padding: 1.25rem 1rem 1.75rem;
+}
+
+.admin-footer {
+  padding: 0.9rem 1.25rem;
+  text-align: center;
+  color: #6c757d;
+  font-size: 0.8rem;
+  border-top: 1px solid var(--lib-gray-border);
+  background-color: #ffffff;
+}
+
+@media (min-width: 992px) {
+  .admin-topbar {
+    padding: 0.85rem 2rem;
+  }
+
+  .admin-content {
+    padding: 1.75rem 2rem 2.25rem;
+  }
+}
+
+/* =====================================================================
+   แดชบอร์ด
+   ===================================================================== */
+.welcome-card {
+  background: linear-gradient(120deg, #14532d 0%, #166534 55%, #15803d 100%);
+  color: #ffffff;
+  border-radius: 1.1rem;
+  padding: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 10px 24px rgba(20, 83, 45, 0.2);
+}
+
+.welcome-eyebrow {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #bbf7d0;
+  margin-bottom: 0.35rem;
+}
+
+.welcome-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.welcome-text {
+  color: #dcfce7;
+  font-size: 0.92rem;
+}
+
+.stat-card {
+  border: 0;
+  border-radius: var(--lib-radius);
+  box-shadow: var(--lib-shadow);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--lib-shadow-lg);
+}
+
+.stat-icon {
+  width: 50px;
+  height: 50px;
+  flex: 0 0 auto;
+  border-radius: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+}
+
+.stat-icon-green {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.stat-icon-orange {
+  background-color: #ffedd5;
+  color: #c2410c;
+}
+
+.stat-icon-teal {
+  background-color: #ccfbf1;
+  color: #0f766e;
+}
+
+.stat-icon-blue {
+  background-color: #e0e7ff;
+  color: #4338ca;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: #6c757d;
+  font-weight: 500;
+}
+
+.stat-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.quick-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.15rem 1.25rem;
+  background-color: #ffffff;
+  border-radius: var(--lib-radius);
+  border: 1px solid transparent;
+  box-shadow: var(--lib-shadow);
+  color: #212529;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.quick-card:hover {
+  color: #212529;
+  border-color: #86efac;
+  transform: translateY(-2px);
+  box-shadow: var(--lib-shadow-lg);
+}
+
+.quick-icon {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  border-radius: 0.8rem;
+  background-color: var(--lib-green-soft);
+  color: var(--lib-green-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.quick-title {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.15rem;
+}
+
+.quick-desc {
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
+.quick-arrow {
+  margin-left: auto;
+  color: #94a3b8;
+}
+
+.section-eyebrow {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #15803d;
+  margin-bottom: 0.15rem;
+}
+
+/* =====================================================================
+   หน้าจัดการหนังสือ : ตัวกรอง, ชิปหมวดหมู่, ตาราง, การ์ดมือถือ
+   ===================================================================== */
+.filter-card {
+  border: 0;
+  border-radius: var(--lib-radius);
+  box-shadow: var(--lib-shadow);
+}
+
+.ddc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ddc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background-color: #f1f5f1;
+  color: #334155;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ddc-chip:hover {
+  background-color: var(--lib-green-soft);
+  color: var(--lib-green-dark);
+}
+
+.ddc-chip.active {
+  background-color: var(--lib-green-dark);
+  color: #ffffff;
+}
+
+.ddc-chip-code {
+  font-weight: 700;
+}
+
+.table-card {
+  border: 0;
+  border-radius: var(--lib-radius);
+  box-shadow: var(--lib-shadow);
+  overflow: hidden;
+}
+
+.books-table thead th {
+  background-color: #f8faf8;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--lib-gray-border);
+  padding: 0.85rem 1rem;
+  white-space: nowrap;
+}
+
+.books-table tbody td {
+  padding: 0.85rem 1rem;
+  border-color: #eef2ee;
+}
+
+.books-table tbody tr:hover {
+  background-color: #f8fcf9;
+}
+
+.call-badge {
+  display: inline-block;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.5rem;
+  background-color: var(--lib-green-soft);
+  color: var(--lib-green-dark);
+  font-weight: 700;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  border: 1px solid #bbf7d0;
+}
+
+.book-title-link {
+  color: #0f172a;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.book-title-link:hover {
+  color: var(--lib-green);
+  text-decoration: underline;
+}
+
+.cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: #475569;
+}
+
+.cat-code {
+  display: inline-block;
+  padding: 0.12rem 0.4rem;
+  border-radius: 0.35rem;
+  background-color: #eef2ff;
+  color: #4338ca;
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.stock-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stock-ok {
+  background-color: var(--lib-green-soft);
+  color: var(--lib-green-text);
+}
+
+.stock-out {
+  background-color: var(--lib-red-soft);
+  color: var(--lib-red-text);
+}
+
+.stock-warn {
+  background-color: var(--lib-orange-soft);
+  color: var(--lib-orange-text);
+}
+
+.stock-neutral {
+  background-color: #e2e8f0;
+  color: #334155;
+}
+
+.book-mobile-card {
+  border: 0;
+  border-radius: var(--lib-radius);
+  box-shadow: var(--lib-shadow);
+}
+
+.empty-card {
+  border: 1px dashed #cbd5e1;
+  border-radius: var(--lib-radius);
+  background-color: #ffffff;
+}
+
+.empty-icon {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background-color: var(--lib-green-soft);
+  color: var(--lib-green-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+}
+
+.pagination {
+  --bs-pagination-color: var(--lib-green-dark);
+  --bs-pagination-active-bg: var(--lib-green-dark);
+  --bs-pagination-active-border-color: var(--lib-green-dark);
+  --bs-pagination-hover-color: var(--lib-green-dark);
+  --bs-pagination-hover-bg: var(--lib-green-soft);
+  --bs-pagination-border-color: #e2e8f0;
+  --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(22, 101, 52, 0.15);
+}
+
+/* =====================================================================
+   ฟอร์มหนังสือ + การ์ดรายละเอียด + การ์ดช่วยเหลือ DDC
+   ===================================================================== */
+.form-card,
+.helper-card,
+.detail-card {
+  border: 0;
+  border-radius: var(--lib-radius);
+  box-shadow: var(--lib-shadow);
+}
+
+.form-label {
+  font-size: 0.9rem;
+}
+
+.helper-card {
+  background-color: #ffffff;
+}
+
+.helper-list {
+  padding-left: 1.1rem;
+  color: #475569;
+  margin-bottom: 0;
+}
+
+.helper-list li {
+  margin-bottom: 0.35rem;
+}
+
+.helper-divider {
+  height: 1px;
+  background-color: var(--lib-gray-border);
+  margin: 0.9rem 0;
+}
+
+.ddc-ref-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.ddc-ref-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #334155;
+}
+
+.ddc-ref-code {
+  display: inline-block;
+  min-width: 2.4rem;
+  text-align: center;
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.35rem;
+  background-color: var(--lib-green-soft);
+  color: var(--lib-green-dark);
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.stock-info-box {
+  background-color: #f8faf8;
+  border: 1px solid var(--lib-gray-border);
+  border-radius: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  height: 100%;
+}
+
+.detail-cover {
+  background: linear-gradient(160deg, #14532d 0%, #166534 55%, #15803d 100%);
+  color: #ffffff;
+  border-radius: var(--lib-radius);
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(20, 83, 45, 0.18);
+}
+
+.detail-cover-code {
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  word-break: break-word;
+}
+
+.detail-cover-label {
+  font-size: 0.78rem;
+  color: #bbf7d0;
+  margin-top: 0.25rem;
+}
+
+.detail-cover-cat {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 0.88rem;
+  color: #dcfce7;
+}
+
+.meta-box {
+  background-color: #f8faf8;
+  border: 1px solid #eef2ee;
+  border-radius: 0.8rem;
+  padding: 0.8rem 0.95rem;
+  height: 100%;
+}
+
+.meta-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.25rem;
+}
+
+.meta-value {
+  font-weight: 600;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+/* =====================================================================
+   การ์ดหมวดหมู่ DDC 10 หมวด
+   ===================================================================== */
+.ddc-000 { --ddc: #0e7490; --ddc-soft: #cffafe; }
+.ddc-100 { --ddc: #6d28d9; --ddc-soft: #ede9fe; }
+.ddc-200 { --ddc: #b45309; --ddc-soft: #fef3c7; }
+.ddc-300 { --ddc: #be123c; --ddc-soft: #ffe4e6; }
+.ddc-400 { --ddc: #0369a1; --ddc-soft: #e0f2fe; }
+.ddc-500 { --ddc: #15803d; --ddc-soft: #dcfce7; }
+.ddc-600 { --ddc: #4338ca; --ddc-soft: #e0e7ff; }
+.ddc-700 { --ddc: #a21caf; --ddc-soft: #fae8ff; }
+.ddc-800 { --ddc: #c2410c; --ddc-soft: #ffedd5; }
+.ddc-900 { --ddc: #57534e; --ddc-soft: #f5f5f4; }
+
+.ddc-card {
+  --ddc: var(--lib-green-dark);
+  --ddc-soft: var(--lib-green-soft);
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border-radius: var(--lib-radius);
+  border: 1px solid #eef2ee;
+  border-top: 4px solid var(--ddc);
+  padding: 1.1rem 1.15rem 1rem;
+  color: #212529;
+  text-decoration: none;
+  box-shadow: var(--lib-shadow);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ddc-card:hover {
+  color: #212529;
+  transform: translateY(-3px);
+  box-shadow: var(--lib-shadow-lg);
+}
+
+.ddc-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+
+.ddc-number {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.5rem;
+  background-color: var(--ddc-soft);
+  color: var(--ddc);
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+}
+
+.ddc-arrow {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: #f1f5f1;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+}
+
+.ddc-card:hover .ddc-arrow {
+  background-color: var(--ddc-soft);
+  color: var(--ddc);
+}
+
+.ddc-name {
+  font-size: 1.02rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  line-height: 1.35;
+}
+
+.ddc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  font-size: 0.8rem;
+  color: #64748b;
+  margin-bottom: 0.9rem;
+}
+
+.ddc-cta {
+  margin-top: auto;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ddc);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* =====================================================================
+   Modal
+   ===================================================================== */
+.modal-content {
+  border-radius: 1rem;
+}
+
+/* =====================================================================
+   จอเล็ก
+   ===================================================================== */
+@media (max-width: 575.98px) {
+  .login-card .card-body {
+    padding: 1.5rem !important;
+  }
+
+  .navbar-library .btn-outline-light {
+    padding: 0.2rem 0.5rem;
+  }
+
+  .welcome-card {
+    padding: 1.15rem;
+  }
+
+  .welcome-title {
+    font-size: 1.15rem;
+  }
+
+  .stat-value {
+    font-size: 1.25rem;
+  }
+
+  .admin-content {
+    padding: 1rem 0.8rem 1.5rem;
+  }
+
+  .page-heading {
+    font-size: 0.98rem;
+  }
+}
+
+/* =====================================================================
+   ส่วนเพิ่มความสมบูรณ์ของหน้าจอ (Visual Upgrade)
+   ===================================================================== */
+body {
+  background-image:
+    radial-gradient(900px 420px at 100% -10%, rgba(34, 197, 94, 0.1), transparent 60%),
+    radial-gradient(700px 380px at -10% 110%, rgba(20, 83, 45, 0.08), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* ---------- Sidebar: แสงเงาและไอคอนแบบกล่อง ---------- */
+.admin-sidebar {
+  overflow: hidden;
+}
+
+.admin-sidebar::before {
+  content: "";
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(134, 239, 172, 0.22), transparent 65%);
+  top: -80px;
+  right: -80px;
+  pointer-events: none;
+}
+
+.admin-sidebar::after {
+  content: "";
+  position: absolute;
+  width: 270px;
+  height: 270px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.07), transparent 60%);
+  bottom: -100px;
+  left: -90px;
+  pointer-events: none;
+}
+
+.admin-sidebar > * {
+  position: relative;
+  z-index: 1;
+}
+
+.sidebar-link i {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.55rem;
+  background-color: rgba(255, 255, 255, 0.09);
+  font-size: 1rem;
+}
+
+.sidebar-link.active i {
+  background-color: var(--lib-green-soft);
+  color: var(--lib-green-dark);
+}
+
+.sidebar-avatar,
+.topbar-avatar {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.topbar-user .topbar-avatar {
+  box-shadow: 0 0 0 2px #bbf7d0;
+}
+
+.admin-topbar {
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+}
+
+/* ---------- ป้ายหัวข้อ (Page Hero) ---------- */
+.page-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  padding: 1.4rem 1.5rem;
+  margin-bottom: 1.25rem;
+  background: linear-gradient(120deg, #14532d 0%, #166534 50%, #1f7a40 100%);
+  color: #ffffff;
+  box-shadow: 0 14px 30px rgba(20, 83, 45, 0.22);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.page-hero::before {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  right: -60px;
+  top: -100px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.18), transparent 65%);
+  pointer-events: none;
+}
+
+.page-hero::after {
+  content: "";
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  left: 32%;
+  bottom: -120px;
+  background: radial-gradient(circle, rgba(134, 239, 172, 0.25), transparent 65%);
+  pointer-events: none;
+}
+
+.page-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.page-hero-main {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.page-hero-icon {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 auto;
+  border-radius: 1rem;
+  background-color: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.55rem;
+}
+
+.page-hero-eyebrow {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #bbf7d0;
+  margin-bottom: 0.2rem;
+}
+
+.page-hero-title {
+  font-size: 1.32rem;
+  font-weight: 800;
+  margin: 0 0 0.2rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.page-hero-sub {
+  color: #dcfce7;
+  font-size: 0.88rem;
+  margin: 0;
+}
+
+.page-hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.8rem;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hero-chip strong {
+  font-size: 0.95rem;
+}
+
+.btn-hero {
+  background-color: #ffffff;
+  color: var(--lib-green-dark);
+  font-weight: 700;
+  border: 0;
+  border-radius: 0.75rem;
+  padding: 0.6rem 1rem;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.btn-hero:hover,
+.btn-hero:focus {
+  background-color: #f0fdf4;
+  color: var(--lib-green-dark);
+}
+
+.btn-hero-ghost {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 0.75rem;
+  font-weight: 600;
+}
+
+.btn-hero-ghost:hover,
+.btn-hero-ghost:focus {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* ---------- การ์ดทั่วไป ---------- */
+.panel-card {
+  border: 0;
+  border-radius: 1.1rem;
+  box-shadow: var(--lib-shadow);
+  background-color: #ffffff;
+}
+
+.link-green {
+  color: var(--lib-green-dark);
+}
+
+.link-green:hover {
+  color: var(--lib-green);
+}
+
+/* ---------- การ์ดสถิติ: แถบสีด้านซ้าย ---------- */
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #eef2ee;
+}
+
+.stat-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background-color: var(--accent, var(--lib-green));
+}
+
+.stat-card-green { --accent: #16a34a; }
+.stat-card-orange { --accent: #f97316; }
+.stat-card-teal { --accent: #0d9488; }
+.stat-card-blue { --accent: #4f46e5; }
+
+.stat-card .stat-icon {
+  margin-left: 0.3rem;
+}
+
+/* ---------- ปกหนังสือจำลองตามสีหมวด DDC ---------- */
+.book-thumb {
+  width: 42px;
+  height: 56px;
+  flex: 0 0 auto;
+  border-radius: 0.45rem 0.7rem 0.7rem 0.45rem;
+  background-color: var(--ddc, #14532d);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(0, 0, 0, 0.28));
+  color: #ffffff;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  font-weight: 800;
+  font-size: 0.62rem;
+  line-height: 1.1;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18), inset 4px 0 0 rgba(255, 255, 255, 0.22);
+  text-align: center;
+  padding: 0.2rem;
+  letter-spacing: 0.02em;
+}
+
+.book-thumb i {
+  font-size: 0.95rem;
+  opacity: 0.92;
+}
+
+/* ---------- แผนภูมิแท่งตามหมวด DDC ---------- */
+.bar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.42rem 0.45rem;
+  border-radius: 0.65rem;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.bar-row:hover {
+  background-color: #f5faf6;
+  color: inherit;
+}
+
+.bar-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  border-radius: 0.5rem;
+  font-weight: 800;
+  font-size: 0.72rem;
+  background-color: var(--ddc-soft, var(--lib-green-soft));
+  color: var(--ddc, var(--lib-green-dark));
+}
+
+.bar-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 0;
+}
+
+.bar-name {
+  font-size: 0.8rem;
+  color: #334155;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar-track {
+  display: block;
+  height: 9px;
+  border-radius: 999px;
+  background-color: #eef2ee;
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ddc, #166534), #4ade80);
+}
+
+.bar-count {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #334155;
+  white-space: nowrap;
+}
+
+/* ---------- รายการหนังสือมาใหม่ ---------- */
+.latest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.latest-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.55rem;
+  border-radius: 0.8rem;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.latest-item:hover {
+  background-color: #f6fbf7;
+  border-color: #dcfce7;
+  color: inherit;
+}
+
+.latest-text {
+  display: block;
+  min-width: 0;
+}
+
+.latest-title {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.latest-sub {
+  display: block;
+  font-size: 0.76rem;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- การ์ดหมวด DDC: ลายน้ำ + แถบความพร้อม ---------- */
+.ddc-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.ddc-watermark {
+  position: absolute;
+  right: 0.5rem;
+  bottom: -0.7rem;
+  font-size: 4.6rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ddc);
+  opacity: 0.07;
+  pointer-events: none;
+  letter-spacing: -0.02em;
+}
+
+.ddc-progress {
+  height: 6px;
+  border-radius: 999px;
+  background-color: #eef2ee;
+  overflow: hidden;
+  margin-bottom: 0.4rem;
+}
+
+.ddc-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ddc), #4ade80);
+}
+
+.ddc-availability {
+  font-size: 0.74rem;
+  color: #64748b;
+  margin-bottom: 0.7rem;
+}
+
+.ddc-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- ตัวกรอง ---------- */
+.filter-card {
+  background: linear-gradient(180deg, #ffffff 0%, #fbfdfb 100%);
+}
+
+/* ---------- หน้า Login แบบสองฝั่ง ---------- */
+.auth-main {
+  position: relative;
+}
+
+.auth-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  background-color: #ffffff;
+  border-radius: 1.4rem;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.14);
+}
+
+@media (min-width: 992px) {
+  .auth-card {
+    grid-template-columns: 0.95fr 1.05fr;
+  }
+}
+
+.auth-brand-panel {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(150deg, #14532d 0%, #166534 55%, #1f7a40 100%);
+  color: #ffffff;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-brand-panel::before {
+  content: "";
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  top: -110px;
+  right: -90px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.18), transparent 65%);
+  pointer-events: none;
+}
+
+.auth-brand-panel::after {
+  content: "";
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  bottom: -140px;
+  left: -100px;
+  background: radial-gradient(circle, rgba(134, 239, 172, 0.25), transparent 65%);
+  pointer-events: none;
+}
+
+.auth-brand-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-brand-top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.auth-brand-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 0.85rem;
+  background-color: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+}
+
+.auth-brand-panel h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin: 2rem 0 0.6rem;
+  line-height: 1.35;
+}
+
+.auth-brand-panel p {
+  color: #dcfce7;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  margin-bottom: 0;
+}
+
+.auth-feature-list {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.auth-feature-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.88rem;
+  color: #ecfdf5;
+}
+
+.auth-feature-list i {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  border-radius: 0.6rem;
+  background-color: rgba(255, 255, 255, 0.13);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-brand-footer {
+  margin-top: auto;
+  padding-top: 1.5rem;
+  font-size: 0.76rem;
+  color: #bbf7d0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+.auth-form-panel {
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (min-width: 992px) {
+  .auth-form-panel {
+    padding: 2.5rem 2.75rem;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .auth-brand-panel {
+    padding: 1.35rem 1.25rem;
+  }
+
+  .auth-brand-panel h2 {
+    margin: 0.9rem 0 0.2rem;
+    font-size: 1.2rem;
+  }
+
+  .auth-brand-panel p,
+  .auth-feature-list,
+  .auth-brand-footer {
+    display: none;
+  }
+}
+
+/* ---------- ปรับระยะห่างจอเล็ก ---------- */
+@media (max-width: 575.98px) {
+  .page-hero {
+    padding: 1.15rem;
+    border-radius: 1.1rem;
+  }
+
+  .page-hero-icon {
+    width: 46px;
+    height: 46px;
+    font-size: 1.25rem;
+  }
+
+  .page-hero-title {
+    font-size: 1.1rem;
+  }
+
+  .hero-chip {
+    font-size: 0.74rem;
+    padding: 0.35rem 0.65rem;
+  }
+}
+
+/* =====================================================================
+   ขั้นที่ 6 : ระบบจัดการสมาชิก + ระบบจัดการหมวดหมู่
+   ===================================================================== */
+
+/* ---------- สมาชิก ---------- */
+.member-avatar {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #166534, #22c55e);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1rem;
+  box-shadow: 0 4px 10px rgba(20, 83, 45, 0.18);
+}
+
+.member-name {
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.member-username {
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.member-mobile-card {
+  border: 0;
+  border-radius: var(--lib-radius);
+  box-shadow: var(--lib-shadow);
+}
+
+.member-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.member-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.85rem 0;
+}
+
+/* ---------- หมวดหมู่: ลิงก์บนการ์ด + ปุ่มจัดการ ---------- */
+.ddc-card-link {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ddc-card-link:hover,
+.ddc-card-link:focus {
+  color: inherit;
+}
+
+.ddc-card-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed #e5e7eb;
+}
+
+.ddc-parent-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  align-self: flex-start;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background-color: var(--ddc-soft);
+  color: var(--ddc);
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-bottom: 0.45rem;
+}
+
+.ddc-card .ddc-card-link .ddc-cta {
+  margin-top: auto;
+}
+
+/* ปุ่มใน modal ที่ถูกปิดใช้งาน (เช่น ลบสมาชิกที่มีประวัติการยืม) */
+.modal .btn-danger:disabled {
+  opacity: 0.55;
+}
+
+/* =====================================================================
+   ขั้นที่ 7 : ระบบยืมหนังสือ
+   ===================================================================== */
+.borrow-book-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.borrow-book-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.85rem;
+  background-color: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.borrow-book-item:hover {
+  border-color: #86efac;
+  background-color: #f8fcf9;
+}
+
+.borrow-book-item:has(input:checked) {
+  border-color: #16a34a;
+  background-color: #f0fdf4;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.12);
+}
+
+.borrow-book-item.is-unavailable {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background-color: #f8fafc;
+}
+
+.borrow-book-item input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: var(--lib-green-dark);
+}
+
+.borrow-book-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.borrow-book-title {
+  display: block;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: #0f172a;
+}
+
+.borrow-book-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.borrow-book-side {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.borrow-member-info {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #bbf7d0;
+  border-radius: 0.8rem;
+  background-color: #f0fdf4;
+  color: #14532d;
+  font-size: 0.85rem;
+}
+
+.borrow-member-info.is-full {
+  border-color: #fed7aa;
+  background-color: #fff7ed;
+  color: #7c2d12;
+}
+
+.borrow-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px dashed #e5e7eb;
+  font-size: 0.88rem;
+}
+
+.borrow-summary-row:last-child {
+  border-bottom: 0;
+}
+
+.borrow-item-card {
+  padding: 0.75rem 0.85rem;
+  border: 1px solid #eef2ee;
+  border-radius: 0.85rem;
+}
+
+@media (max-width: 575.98px) {
+  .borrow-book-item {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .borrow-book-side {
+    width: 100%;
+    align-items: flex-start;
+    padding-left: 1.9rem;
+  }
+}
+
+/* =====================================================================
+   ขั้นที่ 8 : ระบบคืนหนังสือ
+   ===================================================================== */
+.return-fine-total {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--lib-green-dark);
+}
+
+/* =====================================================================
+   ขั้นที่ 9 : ระบบรายงานและแดชบอร์ดสรุป
+   ===================================================================== */
+.rank-badge {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background-color: var(--lib-green-soft);
+  color: var(--lib-green-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+
+.rank-badge.rank-top {
+  background: linear-gradient(135deg, #d97706, #fbbf24);
+  color: #ffffff;
+}
+
+.month-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.month-row {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.month-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.month-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.month-bar-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.month-bar {
+  display: block;
+  height: 12px;
+  border-radius: 999px;
+  min-width: 0;
+}
+
+.month-bar-borrow {
+  background: linear-gradient(90deg, #166534, #4ade80);
+}
+
+.month-bar-return {
+  background: linear-gradient(90deg, #0e7490, #38bdf8);
+}
+
+.month-count {
+  font-size: 0.75rem;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 0.25rem;
+}
+
+.legend-borrow {
+  background-color: #16a34a;
+}
+
+.legend-return {
+  background-color: #0e7490;
+}
+
+.report-total-row td {
+  background-color: #f0fdf4;
+  font-weight: 700;
+}
+
+.latest-item .stock-badge {
+  flex: 0 0 auto;
+}
+
+/* =====================================================================
+   ขั้นที่ 10 : ระบบสมาชิก (ฝั่งผู้ใช้)
+   ===================================================================== */
+.member-nav {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.1rem 0 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.member-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  background-color: #ffffff;
+  border: 1px solid #dbe4dd;
+  color: #334155;
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.member-nav-link:hover {
+  border-color: var(--lib-green);
+  color: var(--lib-green-dark);
+}
+
+.member-nav-link.active {
+  background-color: var(--lib-green);
+  border-color: var(--lib-green);
+  color: #ffffff;
+}
+
+.member-book-card {
+  border-radius: 18px;
+  border: 1px solid #e6efe9;
+  box-shadow: 0 4px 14px rgba(15, 61, 42, 0.05);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.member-book-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15, 61, 42, 0.1);
+}
+
+.member-book-card .book-title-link {
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.return-fine-box {
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}

@@ -1,0 +1,245 @@
+<%- include('../../partials/admin-header') %>
+
+<%- include('../../partials/flash') %>
+
+<div class="page-hero">
+  <div class="page-hero-main">
+    <div class="page-hero-icon"><i class="bi bi-arrow-return-left"></i></div>
+    <div>
+      <div class="page-hero-eyebrow">งานบริการยืม-คืน</div>
+      <h2 class="page-hero-title">รับคืนหนังสือ</h2>
+      <p class="page-hero-sub">
+        <% if (q || filter) { %>
+          ผลการกรอง <%= total %> เล่ม
+        <% } else { %>
+          เลือกรายการหนังสือที่ต้องการคืนทีละเล่ม ระบบคำนวณค่าปรับ <%= finePerDay %> บาท/วัน/เล่ม ให้อัตโนมัติ
+        <% } %>
+      </p>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <span class="hero-chip"><i class="bi bi-journal-arrow-down"></i>ยังไม่คืน <strong><%= stats.unreturned_items %></strong> เล่ม</span>
+    <span class="hero-chip"><i class="bi bi-exclamation-circle"></i>เกินกำหนด <strong><%= stats.overdue_items %></strong> เล่ม</span>
+    <span class="hero-chip"><i class="bi bi-cash-coin"></i>ค่าปรับประมาณ <strong><%= Number(stats.estimated_fine).toFixed(2) %></strong> บาท</span>
+  </div>
+</div>
+
+<!-- ค้นหา + กรอง -->
+<div class="card filter-card mb-3">
+  <div class="card-body">
+    <form action="/admin/returns" method="GET" class="row g-2 align-items-end">
+      <div class="col-12 col-md-6 col-lg-5">
+        <label for="q" class="form-label small fw-semibold">ค้นหาหนังสือที่จะคืน</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input
+            type="search"
+            class="form-control"
+            id="q"
+            name="q"
+            value="<%= q %>"
+            maxlength="100"
+            placeholder="ชื่อสมาชิก ชื่อหนังสือ เลขหมู่ หรือเลขที่ใบยืม"
+          >
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-md-4 col-lg-4">
+        <label for="filter" class="form-label small fw-semibold">กำหนดคืน</label>
+        <select class="form-select" id="filter" name="filter">
+          <option value="">ทั้งหมด</option>
+          <option value="overdue" <%= filter === 'overdue' ? 'selected' : '' %>>เกินกำหนดแล้ว</option>
+          <option value="ontime" <%= filter === 'ontime' ? 'selected' : '' %>>ยังไม่เกินกำหนด</option>
+        </select>
+      </div>
+      <div class="col-12 col-sm-6 col-md-2 col-lg-3 d-flex gap-2">
+        <button type="submit" class="btn btn-library flex-grow-1">
+          <i class="bi bi-search me-1"></i> ค้นหา
+        </button>
+        <% if (q || filter) { %>
+          <a href="/admin/returns" class="btn btn-outline-secondary" title="ล้างตัวกรอง" aria-label="ล้างตัวกรอง">
+            <i class="bi bi-x-lg"></i>
+          </a>
+        <% } %>
+      </div>
+    </form>
+  </div>
+</div>
+
+<% if (!items.length) { %>
+  <div class="card empty-card">
+    <div class="card-body text-center py-5">
+      <div class="empty-icon mb-3"><i class="bi bi-check2-circle"></i></div>
+      <h2 class="h5 fw-bold mb-1">ไม่พบรายการหนังสือที่ต้องคืน</h2>
+      <p class="text-muted mb-3">
+        <%= q || filter ? 'ลองเปลี่ยนคำค้นหาหรือเลือกตัวกรองอื่น' : 'ไม่มีหนังสือค้างคืนในขณะนี้ หนังสือทุกเล่มถูกคืนครบแล้ว' %>
+      </p>
+      <a href="/admin/borrows" class="btn btn-library"><i class="bi bi-arrow-left-right me-1"></i> ดูรายการยืมทั้งหมด</a>
+    </div>
+  </div>
+<% } else { %>
+
+  <!-- ตาราง (เดสก์ท็อป) -->
+  <div class="card table-card d-none d-lg-block">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 books-table">
+        <thead>
+          <tr>
+            <th scope="col">ใบยืม / สมาชิก</th>
+            <th scope="col">หนังสือ</th>
+            <th scope="col">กำหนดคืน</th>
+            <th scope="col">สถานะ</th>
+            <th scope="col" class="text-end">ค่าปรับประมาณ</th>
+            <th scope="col" class="text-end">จัดการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% items.forEach(function (it) { %>
+            <% const overdue = Number(it.overdue_days) > 0; %>
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-3">
+                  <span class="member-avatar" aria-hidden="true"><%= it.full_name.trim().charAt(0) %></span>
+                  <div class="min-w-0">
+                    <div class="member-name"><%= it.full_name %></div>
+                    <div class="member-username">
+                      <i class="bi bi-person me-1"></i><%= it.username %> &middot;
+                      <a href="/admin/borrows/<%= it.borrow_id %>" class="link-green fw-semibold text-decoration-none">#<%= it.borrow_id %></a>
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-3">
+                  <span class="book-thumb ddc-<%= it.category_code %>" aria-hidden="true">
+                    <i class="bi bi-book"></i>
+                    <span><%= it.category_code %></span>
+                  </span>
+                  <div class="min-w-0">
+                    <a href="/admin/books/<%= it.book_id %>" class="book-title-link"><%= it.title %></a>
+                    <div class="small text-muted"><i class="bi bi-pencil me-1"></i><%= it.author %> &middot; <%= it.call_number %></div>
+                  </div>
+                </div>
+              </td>
+              <td class="small">
+                <span class="<%= overdue ? 'text-danger fw-semibold' : '' %>"><%= it.due_date %></span>
+              </td>
+              <td>
+                <% if (overdue) { %>
+                  <span class="stock-badge stock-out"><i class="bi bi-exclamation-circle me-1"></i>เกินกำหนด <%= it.overdue_days %> วัน</span>
+                <% } else { %>
+                  <span class="stock-badge stock-ok"><i class="bi bi-check-circle me-1"></i>ยังไม่เกินกำหนด</span>
+                <% } %>
+              </td>
+              <td class="text-end fw-semibold <%= overdue ? 'text-danger' : 'text-muted' %>">
+                <%= Number(it.estimated_fine).toFixed(2) %> บาท
+              </td>
+              <td class="text-end">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-library"
+                  data-bs-toggle="modal"
+                  data-bs-target="#returnBookModal"
+                  data-item-id="<%= it.id %>"
+                  data-borrow-id="<%= it.borrow_id %>"
+                  data-book-title="<%= it.title %>"
+                  data-due-date="<%= it.due_date %>"
+                  data-due-date-thai="<%= it.due_date %>"
+                  data-overdue-days="<%= it.overdue_days %>"
+                  data-fine="<%= Number(it.estimated_fine).toFixed(2) %>"
+                  data-next="list"
+                >
+                  <i class="bi bi-arrow-return-left me-1"></i> รับคืน
+                </button>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- การ์ด (แท็บเล็ต/มือถือ) -->
+  <div class="d-lg-none vstack gap-3">
+    <% items.forEach(function (it) { %>
+      <% const overdue = Number(it.overdue_days) > 0; %>
+      <div class="card member-mobile-card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <a href="/admin/borrows/<%= it.borrow_id %>" class="call-badge text-decoration-none">#<%= it.borrow_id %></a>
+            <% if (overdue) { %>
+              <span class="stock-badge stock-out"><i class="bi bi-exclamation-circle me-1"></i>เกินกำหนด <%= it.overdue_days %> วัน</span>
+            <% } else { %>
+              <span class="stock-badge stock-ok"><i class="bi bi-check-circle me-1"></i>ยังไม่เกินกำหนด</span>
+            <% } %>
+          </div>
+
+          <div class="member-card-top mb-3">
+            <span class="book-thumb ddc-<%= it.category_code %>" aria-hidden="true">
+              <i class="bi bi-book"></i>
+              <span><%= it.category_code %></span>
+            </span>
+            <div class="min-w-0 flex-grow-1">
+              <a href="/admin/books/<%= it.book_id %>" class="book-title-link d-block"><%= it.title %></a>
+              <div class="small text-muted"><i class="bi bi-pencil me-1"></i><%= it.author %> &middot; <%= it.call_number %></div>
+            </div>
+          </div>
+
+          <div class="member-stats">
+            <span class="stock-badge stock-neutral"><i class="bi bi-person me-1"></i><%= it.full_name %></span>
+            <span class="stock-badge stock-neutral"><i class="bi bi-calendar-check me-1"></i>คืน <%= it.due_date %></span>
+            <span class="stock-badge <%= overdue ? 'stock-out' : 'stock-neutral' %>">ค่าปรับประมาณ <%= Number(it.estimated_fine).toFixed(2) %> บาท</span>
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-sm btn-library w-100"
+            data-bs-toggle="modal"
+            data-bs-target="#returnBookModal"
+            data-item-id="<%= it.id %>"
+            data-borrow-id="<%= it.borrow_id %>"
+            data-book-title="<%= it.title %>"
+            data-due-date="<%= it.due_date %>"
+            data-due-date-thai="<%= it.due_date %>"
+            data-overdue-days="<%= it.overdue_days %>"
+            data-fine="<%= Number(it.estimated_fine).toFixed(2) %>"
+            data-next="list"
+          >
+            <i class="bi bi-arrow-return-left me-1"></i> รับคืนหนังสือ
+          </button>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+
+  <!-- แบ่งหน้า -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+    <div class="small text-muted">
+      แสดง <%= (page - 1) * perPage + 1 %>–<%= Math.min(page * perPage, total) %> จาก <%= total %> เล่ม
+    </div>
+    <% if (totalPages > 1) { %>
+      <nav aria-label="แบ่งหน้า">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item <%= page <= 1 ? 'disabled' : '' %>">
+            <a class="page-link" href="/admin/returns?page=<%= page - 1 %>&q=<%= encodeURIComponent(q) %>&filter=<%= encodeURIComponent(filter) %>" aria-label="หน้าก่อนหน้า">
+              <i class="bi bi-chevron-left"></i>
+            </a>
+          </li>
+          <% for (let p = 1; p <= totalPages; p++) { %>
+            <li class="page-item <%= p === page ? 'active' : '' %>">
+              <a class="page-link" href="/admin/returns?page=<%= p %>&q=<%= encodeURIComponent(q) %>&filter=<%= encodeURIComponent(filter) %>"><%= p %></a>
+            </li>
+          <% } %>
+          <li class="page-item <%= page >= totalPages ? 'disabled' : '' %>">
+            <a class="page-link" href="/admin/returns?page=<%= page + 1 %>&q=<%= encodeURIComponent(q) %>&filter=<%= encodeURIComponent(filter) %>" aria-label="หน้าถัดไป">
+              <i class="bi bi-chevron-right"></i>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    <% } %>
+  </div>
+<% } %>
+
+<%- include('../../partials/return-book-modal') %>
+
+<%- include('../../partials/admin-footer') %>

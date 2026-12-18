@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | ระบบยืม-คืนหนังสือห้องสมุด</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+
+  <!-- แถบเมนูด้านข้าง (เดสก์ท็อป) -->
+  <aside class="admin-sidebar d-none d-lg-flex flex-column">
+    <a href="/admin/dashboard" class="sidebar-brand">
+      <span class="sidebar-brand-icon"><i class="bi bi-book-half"></i></span>
+      <span>
+        <span class="d-block fw-bold">ห้องสมุด</span>
+        <small>ระบบยืม-คืนหนังสือ</small>
+      </span>
+    </a>
+    <div class="sidebar-section-label">เมนูผู้ดูแลระบบ</div>
+    <%- include('sidebar-menu') %>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <span class="sidebar-avatar"><%= currentUser.full_name.trim().charAt(0) %></span>
+        <div class="text-truncate">
+          <div class="fw-semibold text-truncate"><%= currentUser.full_name %></div>
+          <small class="text-white-50"><%= currentUser.username %></small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- แถบเมนูด้านข้าง (มือถือ/แท็บเล็ต) -->
+  <div class="offcanvas offcanvas-start admin-offcanvas" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
+    <div class="offcanvas-header">
+      <h2 class="offcanvas-title h6 fw-bold mb-0" id="mobileSidebarLabel">
+        <i class="bi bi-book-half me-1"></i> ห้องสมุด
+      </h2>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="ปิดเมนู"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column p-0">
+      <div class="sidebar-section-label">เมนูผู้ดูแลระบบ</div>
+      <%- include('sidebar-menu') %>
+      <div class="sidebar-footer mx-3">
+        <div class="sidebar-user">
+          <span class="sidebar-avatar"><%= currentUser.full_name.trim().charAt(0) %></span>
+          <div class="text-truncate">
+            <div class="fw-semibold text-truncate"><%= currentUser.full_name %></div>
+            <small class="text-white-50"><%= currentUser.username %></small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <div class="d-flex align-items-center gap-2 gap-md-3 min-w-0">
+        <button class="btn btn-icon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar" aria-label="เปิดเมนู">
+          <i class="bi bi-list fs-4"></i>
+        </button>
+        <div class="min-w-0">
+          <h1 class="page-heading text-truncate"><%= title %></h1>
+          <div class="page-breadcrumb d-none d-md-block">ผู้ดูแลระบบ / <%= title %></div>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        <span class="topbar-user d-none d-md-inline-flex align-items-center gap-2">
+          <span class="topbar-avatar"><%= currentUser.full_name.trim().charAt(0) %></span>
+          <span class="small fw-semibold"><%= currentUser.full_name %></span>
+        </span>
+        <form action="/logout" method="POST" class="m-0" data-loading>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="btn btn-sm btn-outline-library">
+            <i class="bi bi-box-arrow-right"></i>
+            <span class="d-none d-sm-inline ms-1">ออกจากระบบ</span>
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <main class="admin-content">

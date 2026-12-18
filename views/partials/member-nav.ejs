@@ -1,0 +1,14 @@
+<nav class="member-nav" aria-label="เมนูสมาชิก">
+  <a href="/member/dashboard" class="member-nav-link <%= currentPath === '/member/dashboard' ? 'active' : '' %>">
+    <i class="bi bi-house-door"></i><span>หน้าหลัก</span>
+  </a>
+  <a href="/member/books" class="member-nav-link <%= currentPath.startsWith('/member/books') ? 'active' : '' %>">
+    <i class="bi bi-search"></i><span>ค้นหาหนังสือ</span>
+  </a>
+  <a href="/member/borrows" class="member-nav-link <%= currentPath.startsWith('/member/borrows') ? 'active' : '' %>">
+    <i class="bi bi-journal-check"></i><span>รายการยืมของฉัน</span>
+  </a>
+  <a href="/member/profile" class="member-nav-link <%= currentPath.startsWith('/member/profile') ? 'active' : '' %>">
+    <i class="bi bi-person-gear"></i><span>ข้อมูลส่วนตัว</span>
+  </a>
+</nav>

@@ -1,0 +1,29 @@
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h2 class="modal-title h5 fw-bold text-danger-emphasis" id="deleteModalLabel">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>ยืนยันการลบหนังสือ
+        </h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small mb-1">คุณต้องการลบหนังสือ</p>
+        <p class="fw-bold fs-5 mb-3" id="deleteBookTitle">-</p>
+        <div class="alert alert-warning small mb-0" role="alert">
+          <i class="bi bi-info-circle me-1"></i>
+          เมื่อลบแล้วจะกู้คืนไม่ได้ และหนังสือที่มีประวัติการยืมจะไม่สามารถลบได้
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+        <form id="deleteBookForm" action="#" method="POST" class="m-0" data-loading>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i> ลบหนังสือ
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

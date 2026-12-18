@@ -1,0 +1,190 @@
+<%- include('../../partials/admin-header') %>
+
+<%- include('../../partials/flash') %>
+
+<div class="page-hero">
+  <div class="page-hero-main">
+    <div class="page-hero-icon"><i class="bi <%= mode === 'edit' ? 'bi-pencil-square' : 'bi-plus-circle' %>"></i></div>
+    <div>
+      <div class="page-hero-eyebrow">จัดการหนังสือ</div>
+      <h2 class="page-hero-title"><%= mode === 'edit' ? 'แก้ไขข้อมูลหนังสือ' : 'เพิ่มหนังสือใหม่' %></h2>
+      <p class="page-hero-sub">กำหนดเลขหมู่หนังสือให้ตรงกับหมวดหมู่ DDC และจำนวนเล่มในห้องสมุด</p>
+    </div>
+  </div>
+  <div class="page-hero-chips">
+    <a href="<%= mode === 'edit' ? '/admin/books/' + book.id : '/admin/books' %>" class="btn btn-hero-ghost">
+      <i class="bi bi-arrow-left me-1"></i> ย้อนกลับ
+    </a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-xl-8">
+    <div class="card form-card">
+      <div class="card-body p-3 p-md-4">
+        <form
+          action="<%= mode === 'edit' ? '/admin/books/' + book.id : '/admin/books' %>"
+          method="POST"
+          novalidate
+          data-loading
+        >
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <div class="mb-3">
+            <label for="title" class="form-label fw-semibold">ชื่อหนังสือ <span class="text-danger">*</span></label>
+            <input
+              type="text"
+              class="form-control <%= errors.title ? 'is-invalid' : '' %>"
+              id="title"
+              name="title"
+              value="<%= book.title %>"
+              maxlength="255"
+              placeholder="กรอกชื่อหนังสือ"
+              required
+              autofocus
+            >
+            <% if (errors.title) { %><div class="invalid-feedback"><%= errors.title %></div><% } %>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-6">
+              <label for="author" class="form-label fw-semibold">ผู้แต่ง <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control <%= errors.author ? 'is-invalid' : '' %>"
+                id="author"
+                name="author"
+                value="<%= book.author %>"
+                maxlength="150"
+                placeholder="กรอกชื่อผู้แต่ง"
+                required
+              >
+              <% if (errors.author) { %><div class="invalid-feedback"><%= errors.author %></div><% } %>
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="isbn" class="form-label fw-semibold">เลข ISBN <span class="text-muted fw-normal">(ไม่บังคับ)</span></label>
+              <input
+                type="text"
+                class="form-control <%= errors.isbn ? 'is-invalid' : '' %>"
+                id="isbn"
+                name="isbn"
+                value="<%= book.isbn %>"
+                maxlength="20"
+                placeholder="เช่น 9786161234560"
+                inputmode="numeric"
+              >
+              <% if (errors.isbn) { %><div class="invalid-feedback"><%= errors.isbn %></div><% } %>
+              <div class="form-text">ตัวเลข 10 หรือ 13 หลัก เว้นว่างได้หากหนังสือไม่มี ISBN</div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-6">
+              <label for="category_id" class="form-label fw-semibold">หมวดหมู่ DDC <span class="text-danger">*</span></label>
+              <select class="form-select <%= errors.category_id ? 'is-invalid' : '' %>" id="category_id" name="category_id" required>
+                <option value="" data-code="">-- เลือกหมวดหมู่ --</option>
+                <% categories.forEach(function (c) { %>
+                  <option
+                    value="<%= c.id %>"
+                    data-code="<%= c.code %>"
+                    <%= String(book.category_id) === String(c.id) ? 'selected' : '' %>
+                  ><%= c.code %> <%= c.name %></option>
+                <% }); %>
+              </select>
+              <% if (errors.category_id) { %><div class="invalid-feedback"><%= errors.category_id %></div><% } %>
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="call_number" class="form-label fw-semibold">เลขหมู่หนังสือ (DDC) <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control <%= errors.call_number ? 'is-invalid' : '' %>"
+                id="call_number"
+                name="call_number"
+                value="<%= book.call_number %>"
+                maxlength="20"
+                placeholder="เช่น 005.133"
+                required
+              >
+              <% if (errors.call_number) { %><div class="invalid-feedback"><%= errors.call_number %></div><% } %>
+              <div class="form-text" id="callNumberHint">
+                3 หลักแรกคือหมวดหลัก ต้องขึ้นต้นด้วยเลขเดียวกับหมวดหมู่ที่เลือก
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-12 col-md-6">
+              <label for="total_copies" class="form-label fw-semibold">จำนวนเล่มทั้งหมด <span class="text-danger">*</span></label>
+              <input
+                type="number"
+                class="form-control <%= errors.total_copies ? 'is-invalid' : '' %>"
+                id="total_copies"
+                name="total_copies"
+                value="<%= book.total_copies %>"
+                min="1"
+                max="9999"
+                step="1"
+                required
+              >
+              <% if (errors.total_copies) { %><div class="invalid-feedback"><%= errors.total_copies %></div><% } %>
+              <div class="form-text">
+                <% if (mode === 'edit') { %>
+                  ถูกยืมอยู่ <%= borrowed %> เล่ม &middot; จำนวนพร้อมให้ยืมจะคำนวณอัตโนมัติเมื่อบันทึก
+                <% } else { %>
+                  หนังสือใหม่จะตั้งจำนวนพร้อมให้ยืมเท่ากับจำนวนเล่มทั้งหมด
+                <% } %>
+              </div>
+            </div>
+            <% if (mode === 'edit') { %>
+              <div class="col-12 col-md-6">
+                <div class="stock-info-box">
+                  <div class="small text-muted mb-1">สถานะปัจจุบัน</div>
+                  <div class="d-flex flex-wrap gap-2">
+                    <span class="stock-badge stock-ok">พร้อมให้ยืม <%= book.available_copies %> เล่ม</span>
+                    <span class="stock-badge stock-out">ถูกยืม <%= borrowed %> เล่ม</span>
+                  </div>
+                </div>
+              </div>
+            <% } %>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 pt-2">
+            <button type="submit" class="btn btn-library px-4">
+              <i class="bi bi-check2-circle me-1"></i>
+              <%= mode === 'edit' ? 'บันทึกการแก้ไข' : 'เพิ่มหนังสือ' %>
+            </button>
+            <a href="<%= mode === 'edit' ? '/admin/books/' + book.id : '/admin/books' %>" class="btn btn-outline-secondary">
+              ยกเลิก
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="card helper-card">
+      <div class="card-body">
+        <h2 class="h6 fw-bold mb-2"><i class="bi bi-info-circle me-1"></i> หลักการเลือกเลขหมู่หนังสือ</h2>
+        <ul class="helper-list small mb-3">
+          <li>เลข 3 หลักแรก คือ หมวดหลัก 000–900</li>
+          <li>ตัวเลขหลังจุดทศนิยม คือ หมวดย่อย เช่น 005.133 = คอมพิวเตอร์และการเขียนโปรแกรม</li>
+          <li>เลขหมู่ต้องขึ้นต้นด้วยเลขเดียวกับหมวดหมู่ที่เลือก</li>
+          <li>หนังสือเล่มเดียวกันหรือเรื่องเดียวกันจะอยู่ใกล้กันบนชั้น</li>
+        </ul>
+        <div class="helper-divider"></div>
+        <h3 class="h6 fw-bold mb-2">10 หมวดหลัก (DDC)</h3>
+        <ul class="ddc-ref-list small mb-0">
+          <% categories.forEach(function (c) { %>
+            <li>
+              <span class="ddc-ref-code"><%= c.code %></span>
+              <span><%= c.name %></span>
+            </li>
+          <% }); %>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../../partials/admin-footer') %>

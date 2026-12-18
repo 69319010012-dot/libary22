@@ -1,0 +1,30 @@
+<nav class="sidebar-nav nav flex-column" aria-label="เมนูผู้ดูแลระบบ">
+  <a class="sidebar-link <%= currentPath === '/admin/dashboard' ? 'active' : '' %>" href="/admin/dashboard">
+    <i class="bi bi-speedometer2"></i>
+    <span>แดชบอร์ด</span>
+  </a>
+  <a class="sidebar-link <%= currentPath.startsWith('/admin/borrows') ? 'active' : '' %>" href="/admin/borrows">
+    <i class="bi bi-arrow-left-right"></i>
+    <span>การยืมหนังสือ</span>
+  </a>
+  <a class="sidebar-link <%= currentPath.startsWith('/admin/returns') ? 'active' : '' %>" href="/admin/returns">
+    <i class="bi bi-arrow-return-left"></i>
+    <span>รับคืนหนังสือ</span>
+  </a>
+  <a class="sidebar-link <%= currentPath.startsWith('/admin/books') ? 'active' : '' %>" href="/admin/books">
+    <i class="bi bi-journal-bookmark"></i>
+    <span>จัดการหนังสือ</span>
+  </a>
+  <a class="sidebar-link <%= currentPath.startsWith('/admin/categories') ? 'active' : '' %>" href="/admin/categories">
+    <i class="bi bi-grid-3x3-gap"></i>
+    <span>หมวดหมู่ DDC</span>
+  </a>
+  <a class="sidebar-link <%= currentPath.startsWith('/admin/members') ? 'active' : '' %>" href="/admin/members">
+    <i class="bi bi-people"></i>
+    <span>จัดการสมาชิก</span>
+  </a>
+  <a class="sidebar-link <%= currentPath.startsWith('/admin/reports') ? 'active' : '' %>" href="/admin/reports">
+    <i class="bi bi-bar-chart-line"></i>
+    <span>รายงานและสถิติ</span>
+  </a>
+</nav>

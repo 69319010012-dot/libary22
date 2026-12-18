@@ -1,0 +1,185 @@
+<%- include('../partials/header') %>
+
+<main class="flex-grow-1 py-4">
+  <div class="container">
+    <%- include('../partials/member-nav') %>
+    <%- include('../partials/flash') %>
+
+    <div class="page-hero mb-4">
+      <div class="page-hero-main">
+        <div class="page-hero-icon"><i class="bi bi-person-gear"></i></div>
+        <div>
+          <div class="page-hero-eyebrow">บัญชีผู้ใช้</div>
+          <h1 class="page-hero-title">ข้อมูลส่วนตัว</h1>
+          <p class="page-hero-sub">จัดการชื่อ-นามสกุล เบอร์โทรศัพท์ และรหัสผ่านของฉัน</p>
+        </div>
+      </div>
+      <div class="page-hero-chips">
+        <span class="hero-chip"><i class="bi bi-person"></i> <%= user.username %></span>
+        <span class="hero-chip"><i class="bi bi-patch-check"></i> สมาชิก</span>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-lg-7">
+        <div class="card form-card mb-3">
+          <div class="card-body p-3 p-md-4">
+            <div class="section-eyebrow">ข้อมูลพื้นฐาน</div>
+            <h2 class="h6 fw-bold mb-3">แก้ไขข้อมูลส่วนตัว</h2>
+
+            <form action="/member/profile" method="POST" novalidate data-loading>
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+              <div class="mb-3">
+                <label for="username" class="form-label fw-semibold">ชื่อผู้ใช้ (ใช้เข้าสู่ระบบ)</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="username"
+                  value="<%= user.username %>"
+                  readonly
+                  disabled
+                >
+                <div class="form-text">ชื่อผู้ใช้ไม่สามารถเปลี่ยนได้ หากต้องการเปลี่ยนกรุณาติดต่อบรรณารักษ์</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="full_name" class="form-label fw-semibold">ชื่อ-นามสกุล <span class="text-danger">*</span></label>
+                <input
+                  type="text"
+                  class="form-control <%= profileErrors.full_name ? 'is-invalid' : '' %>"
+                  id="full_name"
+                  name="full_name"
+                  value="<%= old.full_name %>"
+                  maxlength="100"
+                  placeholder="เช่น ณัฐพล สุขประเสริฐ"
+                  required
+                >
+                <% if (profileErrors.full_name) { %><div class="invalid-feedback"><%= profileErrors.full_name %></div><% } %>
+              </div>
+
+              <div class="mb-3">
+                <label for="phone" class="form-label fw-semibold">เบอร์โทรศัพท์</label>
+                <input
+                  type="tel"
+                  class="form-control <%= profileErrors.phone ? 'is-invalid' : '' %>"
+                  id="phone"
+                  name="phone"
+                  value="<%= old.phone %>"
+                  maxlength="10"
+                  placeholder="เช่น 0812345678"
+                  inputmode="numeric"
+                >
+                <% if (profileErrors.phone) { %>
+                  <div class="invalid-feedback"><%= profileErrors.phone %></div>
+                <% } else { %>
+                  <div class="form-text">ตัวเลข 9 หรือ 10 หลัก ขึ้นต้นด้วย 0 (เว้นว่างได้)</div>
+                <% } %>
+              </div>
+
+              <button type="submit" class="btn btn-library">
+                <i class="bi bi-check2-circle me-1"></i> บันทึกข้อมูลส่วนตัว
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-5">
+        <div class="card panel-card mb-3">
+          <div class="card-body p-3 p-md-4">
+            <div class="section-eyebrow">สรุปบัญชี</div>
+            <h2 class="h6 fw-bold mb-3">ข้อมูลบัญชี</h2>
+            <div class="row g-2">
+              <div class="col-12 col-sm-6 col-lg-12">
+                <div class="meta-box">
+                  <div class="meta-label">ชื่อผู้ใช้</div>
+                  <div class="meta-value"><%= user.username %></div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6 col-lg-12">
+                <div class="meta-box">
+                  <div class="meta-label">สิทธิ์การใช้งาน</div>
+                  <div class="meta-value">สมาชิก</div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="meta-box">
+                  <div class="meta-label">วันที่สมัครสมาชิก</div>
+                  <div class="meta-value"><%= String(user.created_at).slice(0, 10) %></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card form-card">
+          <div class="card-body p-3 p-md-4">
+            <div class="section-eyebrow">ความปลอดภัย</div>
+            <h2 class="h6 fw-bold mb-3">เปลี่ยนรหัสผ่าน</h2>
+
+            <form action="/member/profile/password" method="POST" novalidate data-loading>
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+              <div class="mb-3">
+                <label for="current_password" class="form-label fw-semibold">รหัสผ่านปัจจุบัน <span class="text-danger">*</span></label>
+                <input
+                  type="password"
+                  class="form-control <%= passwordErrors.current_password ? 'is-invalid' : '' %>"
+                  id="current_password"
+                  name="current_password"
+                  maxlength="100"
+                  autocomplete="current-password"
+                  required
+                >
+                <% if (passwordErrors.current_password) { %>
+                  <div class="invalid-feedback"><%= passwordErrors.current_password %></div>
+                <% } %>
+              </div>
+
+              <div class="mb-3">
+                <label for="new_password" class="form-label fw-semibold">รหัสผ่านใหม่ <span class="text-danger">*</span></label>
+                <input
+                  type="password"
+                  class="form-control <%= passwordErrors.new_password ? 'is-invalid' : '' %>"
+                  id="new_password"
+                  name="new_password"
+                  maxlength="100"
+                  autocomplete="new-password"
+                  required
+                >
+                <% if (passwordErrors.new_password) { %>
+                  <div class="invalid-feedback"><%= passwordErrors.new_password %></div>
+                <% } else { %>
+                  <div class="form-text">อย่างน้อย 6 ตัวอักษร และต้องไม่ซ้ำกับรหัสผ่านปัจจุบัน</div>
+                <% } %>
+              </div>
+
+              <div class="mb-3">
+                <label for="new_password_confirm" class="form-label fw-semibold">ยืนยันรหัสผ่านใหม่ <span class="text-danger">*</span></label>
+                <input
+                  type="password"
+                  class="form-control <%= passwordErrors.new_password_confirm ? 'is-invalid' : '' %>"
+                  id="new_password_confirm"
+                  name="new_password_confirm"
+                  maxlength="100"
+                  autocomplete="new-password"
+                  required
+                >
+                <% if (passwordErrors.new_password_confirm) { %>
+                  <div class="invalid-feedback"><%= passwordErrors.new_password_confirm %></div>
+                <% } %>
+              </div>
+
+              <button type="submit" class="btn btn-library">
+                <i class="bi bi-shield-lock me-1"></i> เปลี่ยนรหัสผ่าน
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

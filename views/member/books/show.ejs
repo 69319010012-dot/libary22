@@ -1,0 +1,100 @@
+<%- include('../../partials/header') %>
+
+<main class="flex-grow-1 py-4">
+  <div class="container">
+    <%- include('../../partials/member-nav') %>
+    <%- include('../../partials/flash') %>
+
+    <div class="page-hero mb-4">
+      <div class="page-hero-main">
+        <div class="page-hero-icon"><i class="bi bi-book"></i></div>
+        <div>
+          <div class="page-hero-eyebrow">รายละเอียดหนังสือ</div>
+          <h1 class="page-hero-title"><%= book.title %></h1>
+          <p class="page-hero-sub">เลขหมู่ <%= book.call_number %> &middot; หมวด <%= book.category_code %> <%= book.category_name %></p>
+        </div>
+      </div>
+      <div class="page-hero-chips">
+        <a href="/member/books" class="btn btn-hero-ghost">
+          <i class="bi bi-arrow-left me-1"></i> กลับไปค้นหาหนังสือ
+        </a>
+      </div>
+    </div>
+
+    <div class="card detail-card mb-3">
+      <div class="card-body p-3 p-md-4">
+        <div class="row g-4">
+          <div class="col-12 col-lg-4">
+            <div class="detail-cover">
+              <div class="detail-cover-code"><%= book.call_number %></div>
+              <div class="detail-cover-label">เลขหมู่หนังสือ (DDC)</div>
+              <div class="detail-cover-cat">
+                <%= book.category_code %> &middot; <%= book.category_name %>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-8">
+            <p class="text-muted mb-4"><i class="bi bi-pencil me-1"></i> <%= book.author %></p>
+
+            <div class="row g-3">
+              <div class="col-12 col-sm-6">
+                <div class="meta-box">
+                  <div class="meta-label">หมวดหมู่ DDC</div>
+                  <div class="meta-value">
+                    <span class="cat-code"><%= book.category_code %></span> <%= book.category_name %>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="meta-box">
+                  <div class="meta-label">เลขหมู่หนังสือ</div>
+                  <div class="meta-value"><%= book.call_number %></div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="meta-box">
+                  <div class="meta-label">เลข ISBN</div>
+                  <div class="meta-value"><%= book.isbn || 'ไม่มี ISBN' %></div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="meta-box">
+                  <div class="meta-label">สถานะจำนวนเล่ม</div>
+                  <div class="d-flex flex-wrap gap-2 mt-1">
+                    <span class="stock-badge stock-neutral">ทั้งหมด <%= book.total_copies %> เล่ม</span>
+                    <% if (Number(book.available_copies) === 0) { %>
+                      <span class="stock-badge stock-out"><i class="bi bi-x-circle me-1"></i>พร้อมให้ยืม 0 เล่ม (หมด)</span>
+                    <% } else { %>
+                      <span class="stock-badge stock-ok"><i class="bi bi-check-circle me-1"></i>พร้อมให้ยืม <%= book.available_copies %> เล่ม</span>
+                    <% } %>
+                    <span class="stock-badge stock-warn">ถูกยืมอยู่ <%= borrowed %> เล่ม</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="alert alert-info mt-4 mb-0" role="alert">
+              <i class="bi bi-info-circle me-1"></i>
+              <% if (Number(book.available_copies) > 0) { %>
+                หนังสือเล่มนี้พร้อมให้ยืม ติดต่อบรรณารักษ์ที่เคาน์เตอร์เพื่อทำรายการยืมได้เลย
+              <% } else { %>
+                ขณะนี้หนังสือถูกยืมครบทุกเล่มแล้ว กรุณาติดต่อบรรณารักษ์เพื่อสอบถามกำหนดคืน
+              <% } %>
+              (ยืมได้สูงสุด 3 เล่ม/คน นาน 7 วัน ค่าปรับ 5 บาท/วัน/เล่ม)
+            </div>
+
+            <div class="mt-3 d-flex flex-wrap gap-2">
+              <a href="/member/books?category=<%= book.category_code %>" class="btn btn-outline-library">
+                <i class="bi bi-grid-3x3-gap me-1"></i> ดูหนังสือในหมวด <%= book.category_code %>
+              </a>
+              <a href="/member/books" class="btn btn-outline-secondary">รายการทั้งหมด</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('../../partials/footer') %>

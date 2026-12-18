@@ -1,0 +1,192 @@
+<%- include('../../partials/header') %>
+
+<main class="flex-grow-1 py-4">
+  <div class="container">
+    <%- include('../../partials/member-nav') %>
+    <%- include('../../partials/flash') %>
+
+    <div class="page-hero mb-4">
+      <div class="page-hero-main">
+        <div class="page-hero-icon"><i class="bi bi-search"></i></div>
+        <div>
+          <div class="page-hero-eyebrow">คลังหนังสือห้องสมุด</div>
+          <h1 class="page-hero-title">ค้นหาหนังสือ</h1>
+          <p class="page-hero-sub">
+            <% if (activeCategory) { %>
+              กำลังแสดงหมวด <%= activeCategory.code %> <%= activeCategory.name %> &middot; <%= total %> รายการ
+            <% } else { %>
+              ค้นหาจากชื่อเรื่อง ผู้แต่ง เลขหมู่ หรือหมวดหมู่ DDC และตรวจสอบเล่มที่พร้อมให้ยืม
+            <% } %>
+          </p>
+        </div>
+      </div>
+      <div class="page-hero-chips">
+        <span class="hero-chip"><i class="bi bi-journal-bookmark"></i><strong><%= overallStats.titles %></strong> ชื่อเรื่อง</span>
+        <span class="hero-chip"><i class="bi bi-check2-circle"></i>พร้อมยืม <strong><%= overallStats.availableCopies %></strong> เล่ม</span>
+      </div>
+    </div>
+
+    <!-- ค้นหา + ตัวกรอง -->
+    <div class="card filter-card mb-3">
+      <div class="card-body">
+        <form action="/member/books" method="GET" class="row g-2 align-items-end">
+          <div class="col-12 col-md-6 col-lg-5">
+            <label for="q" class="form-label small fw-semibold">ค้นหาหนังสือ</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input
+                type="search"
+                class="form-control"
+                id="q"
+                name="q"
+                value="<%= q %>"
+                maxlength="100"
+                placeholder="ชื่อหนังสือ ผู้แต่ง เลขหมู่ หรือหมวดหมู่"
+              >
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-md-3 col-lg-3">
+            <label for="category" class="form-label small fw-semibold">หมวดหมู่ DDC</label>
+            <select class="form-select" id="category" name="category">
+              <option value="">ทุกหมวดหมู่</option>
+              <% categories.forEach(function (c) { %>
+                <option value="<%= c.code %>" <%= categoryCode === c.code ? 'selected' : '' %>>
+                  <%= c.code %> <%= c.name %>
+                </option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="col-12 col-sm-6 col-md-3 col-lg-2">
+            <label for="availability" class="form-label small fw-semibold">สถานะเล่ม</label>
+            <select class="form-select" id="availability" name="availability">
+              <option value="">ทุกสถานะ</option>
+              <option value="available" <%= availability === 'available' ? 'selected' : '' %>>พร้อมให้ยืม</option>
+              <option value="unavailable" <%= availability === 'unavailable' ? 'selected' : '' %>>หมดชั่วคราว</option>
+            </select>
+          </div>
+          <div class="col-12 col-lg-2 d-flex gap-2">
+            <button type="submit" class="btn btn-library flex-grow-1">
+              <i class="bi bi-search me-1"></i> ค้นหา
+            </button>
+            <% if (q || categoryCode || availability) { %>
+              <a href="/member/books" class="btn btn-outline-secondary" title="ล้างตัวกรอง" aria-label="ล้างตัวกรอง">
+                <i class="bi bi-x-lg"></i>
+              </a>
+            <% } %>
+          </div>
+        </form>
+
+        <div class="ddc-chips mt-3">
+          <a
+            href="/member/books?<%= q ? 'q=' + encodeURIComponent(q) + '&' : '' %>availability=<%= encodeURIComponent(availability) %>"
+            class="ddc-chip <%= !categoryCode ? 'active' : '' %>"
+          >
+            ทั้งหมด
+          </a>
+          <% categories.forEach(function (c) { %>
+            <a
+              href="/member/books?category=<%= c.code %><%= q ? '&q=' + encodeURIComponent(q) : '' %><%= availability ? '&availability=' + encodeURIComponent(availability) : '' %>"
+              class="ddc-chip <%= categoryCode === c.code ? 'active' : '' %>"
+              title="<%= c.code %> <%= c.name %>"
+            >
+              <span class="ddc-chip-code"><%= c.code %></span>
+              <span class="d-none d-sm-inline"><%= c.name %></span>
+            </a>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+
+    <% if (!books.length) { %>
+      <div class="card empty-card">
+        <div class="card-body text-center py-5">
+          <div class="empty-icon mb-3"><i class="bi bi-journal-x"></i></div>
+          <h2 class="h5 fw-bold mb-1">ไม่พบหนังสือ</h2>
+          <p class="text-muted mb-3">
+            <%= q || categoryCode || availability ? 'ลองเปลี่ยนคำค้นหาหรือเลือกตัวกรองอื่น' : 'ยังไม่มีหนังสือในระบบ' %>
+          </p>
+          <a href="/member/books" class="btn btn-library"><i class="bi bi-arrow-counterclockwise me-1"></i> ดูหนังสือทั้งหมด</a>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="row g-3">
+        <% books.forEach(function (b) { %>
+          <div class="col-12 col-sm-6 col-xl-4">
+            <div class="card member-book-card h-100">
+              <div class="card-body d-flex gap-3">
+                <span class="book-thumb ddc-<%= b.category_code %>" aria-hidden="true">
+                  <i class="bi bi-book"></i>
+                  <span><%= b.category_code %></span>
+                </span>
+                <div class="min-w-0 flex-grow-1">
+                  <a href="/member/books/<%= b.id %>" class="book-title-link d-block"><%= b.title %></a>
+                  <div class="small text-muted mt-1"><i class="bi bi-pencil me-1"></i><%= b.author %></div>
+                  <div class="mt-2">
+                    <span class="call-badge"><%= b.call_number %></span>
+                  </div>
+                  <div class="mt-2 d-flex flex-wrap gap-1 align-items-center">
+                    <span class="cat-pill">
+                      <span class="cat-code"><%= b.category_code %></span>
+                      <%= b.category_name %>
+                    </span>
+                  </div>
+                  <div class="mt-2">
+                    <% if (Number(b.available_copies) > 0) { %>
+                      <span class="stock-badge stock-ok"><i class="bi bi-check-circle me-1"></i>พร้อมให้ยืม <%= b.available_copies %> / <%= b.total_copies %> เล่ม</span>
+                    <% } else { %>
+                      <span class="stock-badge stock-out"><i class="bi bi-x-circle me-1"></i>หมดชั่วคราว (0 / <%= b.total_copies %> เล่ม)</span>
+                    <% } %>
+                  </div>
+                </div>
+              </div>
+              <div class="card-footer bg-transparent border-0 pt-0 px-3 pb-3">
+                <a href="/member/books/<%= b.id %>" class="btn btn-sm btn-outline-library w-100">
+                  <i class="bi bi-eye me-1"></i> ดูรายละเอียด
+                </a>
+              </div>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+
+      <div class="card panel-card mt-3">
+        <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div class="small text-muted">
+            แสดง <%= (page - 1) * perPage + 1 %>–<%= Math.min(page * perPage, total) %> จาก <%= total %> รายการ
+          </div>
+          <% if (totalPages > 1) { %>
+            <%
+              function booksUrl(p) {
+                return '/member/books?page=' + p +
+                  '&q=' + encodeURIComponent(q) +
+                  '&category=' + encodeURIComponent(categoryCode) +
+                  '&availability=' + encodeURIComponent(availability);
+              }
+            %>
+            <nav aria-label="แบ่งหน้า">
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item <%= page <= 1 ? 'disabled' : '' %>">
+                  <a class="page-link" href="<%= booksUrl(page - 1) %>" aria-label="หน้าก่อนหน้า">
+                    <i class="bi bi-chevron-left"></i>
+                  </a>
+                </li>
+                <% for (let p = 1; p <= totalPages; p++) { %>
+                  <li class="page-item <%= p === page ? 'active' : '' %>">
+                    <a class="page-link" href="<%= booksUrl(p) %>"><%= p %></a>
+                  </li>
+                <% } %>
+                <li class="page-item <%= page >= totalPages ? 'disabled' : '' %>">
+                  <a class="page-link" href="<%= booksUrl(page + 1) %>" aria-label="หน้าถัดไป">
+                    <i class="bi bi-chevron-right"></i>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          <% } %>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</main>
+
+<%- include('../../partials/footer') %>

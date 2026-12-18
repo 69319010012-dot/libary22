@@ -1,0 +1,204 @@
+<%- include('../../partials/admin-header') %>
+
+<%- include('../../partials/flash') %>
+
+<div class="page-hero">
+  <div class="page-hero-main">
+    <div class="page-hero-icon"><i class="bi <%= mode === 'edit' ? 'bi-person-lines-fill' : 'bi-person-plus' %>"></i></div>
+    <div>
+      <div class="page-hero-eyebrow">จัดการสมาชิก</div>
+      <h2 class="page-hero-title"><%= mode === 'edit' ? 'แก้ไขข้อมูลสมาชิก' : 'เพิ่มสมาชิกใหม่' %></h2>
+      <p class="page-hero-sub">ข้อมูลบัญชีสมาชิกสำหรับเข้าใช้งานและยืม-คืนหนังสือ</p>
+    </div>
+  </div>
+  <div class="page-hero-chips">
+    <a href="/admin/members" class="btn btn-hero-ghost">
+      <i class="bi bi-arrow-left me-1"></i> ย้อนกลับ
+    </a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-xl-8">
+    <div class="card form-card">
+      <div class="card-body p-3 p-md-4">
+        <form
+          action="<%= mode === 'edit' ? '/admin/members/' + member.id : '/admin/members' %>"
+          method="POST"
+          novalidate
+          data-loading
+        >
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <div class="mb-3">
+            <label for="full_name" class="form-label fw-semibold">ชื่อ-นามสกุล <span class="text-danger">*</span></label>
+            <input
+              type="text"
+              class="form-control <%= errors.full_name ? 'is-invalid' : '' %>"
+              id="full_name"
+              name="full_name"
+              value="<%= member.full_name %>"
+              maxlength="100"
+              placeholder="เช่น สมศรี ใจดี"
+              required
+              autofocus
+            >
+            <% if (errors.full_name) { %><div class="invalid-feedback"><%= errors.full_name %></div><% } %>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-6">
+              <label for="username" class="form-label fw-semibold">ชื่อผู้ใช้ <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                <input
+                  type="text"
+                  class="form-control <%= errors.username ? 'is-invalid' : '' %>"
+                  id="username"
+                  name="username"
+                  value="<%= member.username %>"
+                  maxlength="50"
+                  autocomplete="off"
+                  placeholder="เช่น somsri"
+                  required
+                >
+              </div>
+              <% if (errors.username) { %><div class="invalid-feedback d-block"><%= errors.username %></div><% } %>
+              <div class="form-text">3 ถึง 50 ตัวอักษร ใช้ได้เฉพาะ a-z A-Z 0-9 จุด (.) และขีดล่าง (_)</div>
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="phone" class="form-label fw-semibold">เบอร์โทรศัพท์ <span class="text-muted fw-normal">(ไม่บังคับ)</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                <input
+                  type="tel"
+                  class="form-control <%= errors.phone ? 'is-invalid' : '' %>"
+                  id="phone"
+                  name="phone"
+                  value="<%= member.phone || '' %>"
+                  maxlength="10"
+                  inputmode="numeric"
+                  placeholder="เช่น 0812345678"
+                >
+              </div>
+              <% if (errors.phone) { %><div class="invalid-feedback d-block"><%= errors.phone %></div><% } %>
+              <div class="form-text">ตัวเลข 9 หรือ 10 หลัก ขึ้นต้นด้วย 0</div>
+            </div>
+          </div>
+
+          <div class="helper-divider"></div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-12 col-md-6">
+              <label for="password" class="form-label fw-semibold">
+                <%= mode === 'edit' ? 'รหัสผ่านใหม่' : 'รหัสผ่าน' %>
+                <% if (mode === 'edit') { %>
+                  <span class="text-muted fw-normal">(เว้นว่างได้)</span>
+                <% } else { %>
+                  <span class="text-danger">*</span>
+                <% } %>
+              </label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <input
+                  type="password"
+                  class="form-control <%= errors.password ? 'is-invalid' : '' %>"
+                  id="password"
+                  name="password"
+                  maxlength="100"
+                  autocomplete="new-password"
+                  placeholder="<%= mode === 'edit' ? 'เว้นว่างไว้ถ้าไม่เปลี่ยน' : 'อย่างน้อย 6 ตัวอักษร' %>"
+                  <%= mode === 'edit' ? '' : 'required' %>
+                >
+              </div>
+              <% if (errors.password) { %><div class="invalid-feedback d-block"><%= errors.password %></div><% } %>
+              <div class="form-text">
+                <%= mode === 'edit' ? 'ถ้าไม่ต้องการเปลี่ยนรหัสผ่าน ให้เว้นช่องนี้และช่องยืนยันรหัสผ่านว่างไว้' : 'รหัสผ่านจะถูกเข้ารหัสด้วย bcrypt ก่อนบันทึก' %>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="password_confirm" class="form-label fw-semibold">
+                ยืนยัน<%= mode === 'edit' ? 'รหัสผ่านใหม่' : 'รหัสผ่าน' %>
+                <% if (mode === 'edit') { %>
+                  <span class="text-muted fw-normal">(เว้นว่างได้)</span>
+                <% } else { %>
+                  <span class="text-danger">*</span>
+                <% } %>
+              </label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
+                <input
+                  type="password"
+                  class="form-control <%= errors.password_confirm ? 'is-invalid' : '' %>"
+                  id="password_confirm"
+                  name="password_confirm"
+                  maxlength="100"
+                  autocomplete="new-password"
+                  placeholder="กรอกรหัสผ่านอีกครั้ง"
+                  <%= mode === 'edit' ? '' : 'required' %>
+                >
+              </div>
+              <% if (errors.password_confirm) { %><div class="invalid-feedback d-block"><%= errors.password_confirm %></div><% } %>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 pt-2">
+            <button type="submit" class="btn btn-library px-4">
+              <i class="bi bi-check2-circle me-1"></i>
+              <%= mode === 'edit' ? 'บันทึกการแก้ไข' : 'เพิ่มสมาชิก' %>
+            </button>
+            <a href="/admin/members" class="btn btn-outline-secondary">ยกเลิก</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <% if (mode === 'edit' && info) { %>
+      <div class="card helper-card mb-3">
+        <div class="card-body">
+          <h2 class="h6 fw-bold mb-3"><i class="bi bi-activity me-1"></i> ข้อมูลบัญชีปัจจุบัน</h2>
+          <div class="d-grid gap-2">
+            <div class="meta-box">
+              <div class="meta-label">ชื่อผู้ใช้</div>
+              <div class="meta-value"><%= member.username %></div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">วันที่เพิ่มบัญชี</div>
+              <div class="meta-value"><%= String(info.created_at).slice(0, 10) %></div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">ประวัติการยืม</div>
+              <div class="meta-value">
+                ทั้งหมด <%= info.total_borrows %> ครั้ง
+                <% if (Number(info.active_borrows) > 0) { %>
+                  <span class="stock-badge stock-warn ms-1">กำลังยืม <%= info.active_borrows %> ใบ</span>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="card helper-card">
+      <div class="card-body">
+        <h2 class="h6 fw-bold mb-2"><i class="bi bi-info-circle me-1"></i> ข้อกำหนดบัญชีสมาชิก</h2>
+        <ul class="helper-list small mb-3">
+          <li>ชื่อผู้ใช้ต้องไม่ซ้ำกับสมาชิกหรือผู้ดูแลระบบคนอื่น</li>
+          <li>รหัสผ่านถูกเก็บแบบเข้ารหัส (bcrypt) ไม่เก็บข้อความจริง</li>
+          <li>สมาชิกที่ยังมีประวัติการยืมจะไม่สามารถลบได้</li>
+          <li>หน้าจัดการนี้ดูแลเฉพาะบัญชีสมาชิก ไม่รวมผู้ดูแลระบบ</li>
+        </ul>
+        <div class="helper-divider"></div>
+        <p class="small text-muted mb-0">
+          <i class="bi bi-lightbulb me-1"></i>
+          หากสมาชิกลืมรหัสผ่าน ให้แก้ไขข้อมูลสมาชิกและกำหนดรหัสผ่านใหม่ที่นี่
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../../partials/admin-footer') %>

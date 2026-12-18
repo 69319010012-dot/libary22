@@ -1,0 +1,159 @@
+<%- include('../../partials/admin-header') %>
+
+<%- include('../../partials/flash') %>
+
+<div class="page-hero">
+  <div class="page-hero-main">
+    <div class="page-hero-icon"><i class="bi bi-grid-3x3-gap"></i></div>
+    <div>
+      <div class="page-hero-eyebrow">Dewey Decimal Classification (DDC)</div>
+      <h2 class="page-hero-title">หมวดหมู่หนังสือตามระบบ DDC</h2>
+      <p class="page-hero-sub">
+        หมวดหลัก 10 หมวด (000–900) และหมวดย่อยสำหรับจัดหนังสือให้ละเอียดยิ่งขึ้น
+      </p>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <span class="hero-chip"><i class="bi bi-grid-3x3-gap"></i><strong><%= summary.categoryCount %></strong> หมวดหลัก</span>
+    <span class="hero-chip"><i class="bi bi-diagram-3"></i><strong><%= summary.subCount %></strong> หมวดย่อย</span>
+    <span class="hero-chip d-none d-md-inline-flex"><i class="bi bi-journal-bookmark"></i><strong><%= summary.titles %></strong> ชื่อเรื่อง</span>
+    <span class="hero-chip d-none d-md-inline-flex"><i class="bi bi-collection"></i><strong><%= summary.totalCopies %></strong> เล่ม</span>
+    <a href="/admin/categories/new" class="btn btn-hero">
+      <i class="bi bi-plus-lg me-1"></i> เพิ่มหมวดหมู่
+    </a>
+  </div>
+</div>
+
+<!-- หมวดหลัก 10 หมวด -->
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-2">
+  <div>
+    <div class="section-eyebrow">หมวดหลัก</div>
+    <h2 class="h6 fw-bold mb-0">10 หมวดหลักของระบบ DDC</h2>
+  </div>
+  <span class="small text-muted">คลิกที่การ์ดเพื่อดูหนังสือในหมวดนั้น</span>
+</div>
+
+<div class="row g-3 mb-4">
+  <% mainCategories.forEach(function (c) { %>
+    <div class="col-12 col-sm-6 col-lg-4 col-xxl-3">
+      <div class="ddc-card ddc-<%= c.code %> h-100">
+        <a href="/admin/books?category=<%= c.code %>" class="ddc-card-link">
+          <span class="ddc-watermark" aria-hidden="true"><%= c.code %></span>
+          <div class="ddc-card-top">
+            <span class="ddc-number"><%= c.code %></span>
+            <span class="ddc-arrow"><i class="bi bi-arrow-up-right"></i></span>
+          </div>
+          <h3 class="ddc-name"><%= c.name %></h3>
+          <div class="ddc-meta">
+            <span><i class="bi bi-journal-bookmark me-1"></i><%= c.book_count %> ชื่อเรื่อง</span>
+            <span><i class="bi bi-collection me-1"></i><%= c.total_copies %> เล่ม</span>
+            <% if (Number(c.sub_count) > 0) { %>
+              <span><i class="bi bi-diagram-3 me-1"></i><%= c.sub_count %> หมวดย่อย</span>
+            <% } %>
+          </div>
+          <div class="ddc-progress" aria-hidden="true">
+            <span style="width: <%= c.total_copies > 0 ? Math.round((c.available_copies / c.total_copies) * 100) : 0 %>%"></span>
+          </div>
+          <div class="ddc-availability">พร้อมให้ยืม <%= c.available_copies %> จาก <%= c.total_copies %> เล่ม</div>
+          <div class="ddc-cta">ดูหนังสือในหมวดนี้ <i class="bi bi-chevron-right"></i></div>
+        </a>
+        <div class="ddc-card-actions">
+          <a href="/admin/categories/<%= c.id %>/edit" class="btn btn-sm btn-outline-library flex-grow-1">
+            <i class="bi bi-pencil-square me-1"></i>แก้ไข
+          </a>
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-danger"
+            aria-label="ลบหมวด <%= c.code %> <%= c.name %>"
+            data-bs-toggle="modal"
+            data-bs-target="#deleteCategoryModal"
+            data-category-id="<%= c.id %>"
+            data-category-code="<%= c.code %>"
+            data-category-name="<%= c.name %>"
+            data-book-count="<%= c.book_count %>"
+            data-sub-count="<%= c.sub_count %>"
+          >
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  <% }); %>
+</div>
+
+<!-- หมวดย่อย -->
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-2">
+  <div>
+    <div class="section-eyebrow">หมวดย่อย</div>
+    <h2 class="h6 fw-bold mb-0">หมวดย่อยตามระบบ DDC (<%= summary.subCount %> หมวด)</h2>
+  </div>
+  <% if (subCategories.length) { %>
+    <a href="/admin/categories/new" class="small fw-semibold text-decoration-none link-green">
+      <i class="bi bi-plus-lg me-1"></i>เพิ่มหมวดย่อย
+    </a>
+  <% } %>
+</div>
+
+<% if (!subCategories.length) { %>
+  <div class="card empty-card">
+    <div class="card-body text-center py-4 py-md-5">
+      <div class="empty-icon mb-3"><i class="bi bi-diagram-3"></i></div>
+      <h3 class="h6 fw-bold mb-1">ยังไม่มีหมวดย่อย</h3>
+      <p class="text-muted small mb-3">
+        เพิ่มหมวดย่อยเพื่อจัดหนังสือในแต่ละหมวดหลักให้ละเอียดขึ้น เช่น 005 คอมพิวเตอร์<br>
+        รหัสหมวดย่อยต้องขึ้นต้นด้วยเลขเดียวกับหมวดหลัก เช่น 641 อยู่ในหมวดหลัก 600
+      </p>
+      <a href="/admin/categories/new" class="btn btn-library"><i class="bi bi-plus-lg me-1"></i> เพิ่มหมวดย่อย</a>
+    </div>
+  </div>
+<% } else { %>
+  <div class="row g-3">
+    <% subCategories.forEach(function (c) { %>
+      <div class="col-12 col-sm-6 col-lg-4 col-xxl-3">
+        <div class="ddc-card ddc-<%= c.parent_code %> h-100">
+          <a href="/admin/books?category=<%= c.code %>" class="ddc-card-link">
+            <span class="ddc-watermark" aria-hidden="true"><%= c.code %></span>
+            <div class="ddc-card-top">
+              <span class="ddc-number"><%= c.code %></span>
+              <span class="ddc-arrow"><i class="bi bi-arrow-up-right"></i></span>
+            </div>
+            <span class="ddc-parent-chip"><i class="bi bi-diagram-3"></i>หมวด <%= c.parent_code %><%= c.parent_name ? ' ' + c.parent_name : '' %></span>
+            <h3 class="ddc-name"><%= c.name %></h3>
+            <div class="ddc-meta">
+              <span><i class="bi bi-journal-bookmark me-1"></i><%= c.book_count %> ชื่อเรื่อง</span>
+              <span><i class="bi bi-collection me-1"></i><%= c.total_copies %> เล่ม</span>
+            </div>
+            <div class="ddc-progress" aria-hidden="true">
+              <span style="width: <%= c.total_copies > 0 ? Math.round((c.available_copies / c.total_copies) * 100) : 0 %>%"></span>
+            </div>
+            <div class="ddc-availability">พร้อมให้ยืม <%= c.available_copies %> จาก <%= c.total_copies %> เล่ม</div>
+            <div class="ddc-cta">ดูหนังสือในหมวดย่อยนี้ <i class="bi bi-chevron-right"></i></div>
+          </a>
+          <div class="ddc-card-actions">
+            <a href="/admin/categories/<%= c.id %>/edit" class="btn btn-sm btn-outline-library flex-grow-1">
+              <i class="bi bi-pencil-square me-1"></i>แก้ไข
+            </a>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-danger"
+              aria-label="ลบหมวด <%= c.code %> <%= c.name %>"
+              data-bs-toggle="modal"
+              data-bs-target="#deleteCategoryModal"
+              data-category-id="<%= c.id %>"
+              data-category-code="<%= c.code %>"
+              data-category-name="<%= c.name %>"
+              data-book-count="<%= c.book_count %>"
+              data-sub-count="0"
+            >
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+<% } %>
+
+<%- include('../../partials/delete-category-modal') %>
+
+<%- include('../../partials/admin-footer') %>

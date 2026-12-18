@@ -1,0 +1,122 @@
+<%- include('../../partials/admin-header') %>
+
+<%- include('../../partials/flash') %>
+
+<div class="page-hero">
+  <div class="page-hero-main">
+    <div class="page-hero-icon"><i class="bi <%= mode === 'edit' ? 'bi-pencil-square' : 'bi-plus-circle' %>"></i></div>
+    <div>
+      <div class="page-hero-eyebrow">จัดการหมวดหมู่ DDC</div>
+      <h2 class="page-hero-title"><%= mode === 'edit' ? 'แก้ไขหมวดหมู่' : 'เพิ่มหมวดหมู่' %></h2>
+      <p class="page-hero-sub">กำหนดรหัสและชื่อหมวดหมู่ตามระบบทศนิยมดิวอี้ (DDC)</p>
+    </div>
+  </div>
+  <div class="page-hero-chips">
+    <a href="/admin/categories" class="btn btn-hero-ghost">
+      <i class="bi bi-arrow-left me-1"></i> ย้อนกลับ
+    </a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-xl-8">
+    <div class="card form-card">
+      <div class="card-body p-3 p-md-4">
+        <form
+          action="<%= mode === 'edit' ? '/admin/categories/' + category.id : '/admin/categories' %>"
+          method="POST"
+          novalidate
+          data-loading
+        >
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <div class="row g-3 mb-4">
+            <div class="col-12 col-md-4">
+              <label for="code" class="form-label fw-semibold">รหัสหมวดหมู่ <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control <%= errors.code ? 'is-invalid' : '' %>"
+                id="code"
+                name="code"
+                value="<%= category.code %>"
+                maxlength="3"
+                inputmode="numeric"
+                placeholder="เช่น 000 หรือ 641"
+                required
+                autofocus
+              >
+              <% if (errors.code) { %><div class="invalid-feedback"><%= errors.code %></div><% } %>
+              <div class="form-text">ตัวเลข 3 หลัก (000–999)</div>
+            </div>
+            <div class="col-12 col-md-8">
+              <label for="name" class="form-label fw-semibold">ชื่อหมวดหมู่ <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                class="form-control <%= errors.name ? 'is-invalid' : '' %>"
+                id="name"
+                name="name"
+                value="<%= category.name %>"
+                maxlength="100"
+                placeholder="เช่น เบ็ดเตล็ดหรือความรู้ทั่วไป"
+                required
+              >
+              <% if (errors.name) { %><div class="invalid-feedback"><%= errors.name %></div><% } %>
+              <div class="form-text">ชื่อหมวดหมู่ต้องไม่ซ้ำกับหมวดอื่น</div>
+            </div>
+          </div>
+
+          <% if (mode === 'edit' && info) { %>
+            <div class="stock-info-box mb-4">
+              <div class="small text-muted mb-2">การใช้งานหมวดหมู่นี้ในปัจจุบัน</div>
+              <div class="d-flex flex-wrap gap-2">
+                <span class="stock-badge stock-neutral"><i class="bi bi-journal-bookmark me-1"></i>หนังสือ <%= info.book_count %> ชื่อเรื่อง</span>
+                <span class="stock-badge <%= info.is_main ? 'stock-ok' : 'stock-warn' %>">
+                  <i class="bi bi-diagram-3 me-1"></i><%= info.is_main ? 'หมวดหลัก' : 'หมวดย่อย' %>
+                </span>
+                <% if (info.is_main) { %>
+                  <span class="stock-badge stock-neutral"><i class="bi bi-diagram-3 me-1"></i>หมวดย่อย <%= info.sub_count %> หมวด</span>
+                <% } %>
+              </div>
+              <div class="form-text mt-2 mb-0">
+                <% if (Number(info.book_count) > 0 || Number(info.sub_count) > 0) { %>
+                  หมวดนี้มีหนังสือหรือหมวดย่อยเชื่อมอยู่ จึงไม่สามารถเปลี่ยนรหัสหมวดหมู่ได้ (แก้ไขชื่อได้)
+                <% } else { %>
+                  หมวดนี้ยังไม่มีหนังสือหรือหมวดย่อยเชื่อมอยู่ เปลี่ยนรหัสหมวดหมู่ได้
+                <% } %>
+              </div>
+            </div>
+          <% } %>
+
+          <div class="d-flex flex-wrap gap-2 pt-2">
+            <button type="submit" class="btn btn-library px-4">
+              <i class="bi bi-check2-circle me-1"></i>
+              <%= mode === 'edit' ? 'บันทึกการแก้ไข' : 'เพิ่มหมวดหมู่' %>
+            </button>
+            <a href="/admin/categories" class="btn btn-outline-secondary">ยกเลิก</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="card helper-card">
+      <div class="card-body">
+        <h2 class="h6 fw-bold mb-2"><i class="bi bi-info-circle me-1"></i> หลักการตั้งรหัสหมวดหมู่ DDC</h2>
+        <ul class="helper-list small mb-3">
+          <li>รหัส 3 หลักที่ลงท้ายด้วย <strong>00</strong> เช่น 000, 500, 900 คือ <strong>หมวดหลัก</strong> (มีได้ 10 หมวด)</li>
+          <li>รหัสอื่น เช่น 005, 641 คือ <strong>หมวดย่อย</strong> ต้องมีหมวดหลักเลขตัวแรกอยู่จริง (641 อยู่ในหมวดหลัก 600)</li>
+          <li>หนังสือในหมวดย่อยต้องมีเลขหมู่ที่ขึ้นต้นด้วยเลขตัวแรกของหมวด เช่น หมวด 641 ใช้เลขหมู่ 641.5</li>
+          <li>ลบหมวดหมู่ได้เมื่อไม่มีหนังสือและไม่มีหมวดย่อยเชื่อมอยู่</li>
+        </ul>
+        <div class="helper-divider"></div>
+        <p class="small text-muted mb-0">
+          <i class="bi bi-lightbulb me-1"></i>
+          ตัวอย่างหมวดย่อย: 005 คอมพิวเตอร์ การเขียนโปรแกรม &middot; 641 อาหารและเครื่องดื่ม &middot; 895.91 วรรณคดีไทย
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../../partials/admin-footer') %>
